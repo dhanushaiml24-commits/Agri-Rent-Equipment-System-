@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Equipment Management — KisanYantra Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f8f9fa;color:var(--text-dark);}
+    .sidebar{background:var(--green-dark);min-height:100vh;position:fixed;width:260px;padding-top:20px;}
+    .sidebar-brand{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber)!important;padding:0 24px 30px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:20px;}
+    .sidebar-brand span{color:var(--green-light);}
+    .nav-item{padding:0 12px;margin-bottom:4px;}
+    .nav-link{color:rgba(255,255,255,0.7)!important;padding:12px 16px;border-radius:8px;font-weight:500;font-size:0.9rem;display:flex;align-items:center;gap:12px;transition:all 0.2s;}
+    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,0.1);color:white!important;}
+    .nav-link i{font-size:1.1rem;}
+    .main-content{margin-left:260px;padding:24px 32px;}
+    .page-header{background:white;border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+    .stat-card{background:white;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border-left:4px solid var(--green-mid);}
+    .table-card{background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);overflow:hidden;}
+    .table-card .card-header{padding:16px 24px;border-bottom:1px solid var(--border);background:none;}
+    .table-card .card-body{padding:0;}
+    .equip-img{width:70px;height:60px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;}
+    .badge-category{font-size:0.72rem;padding:4px 10px;border-radius:100px;font-weight:600;background:#e0f2fe;color:#0284c7;}
+    .badge-verified{background:#d1fae5;color:#059669;}
+    .badge-pending{background:#fef3c7;color:#d97706;}
+    .badge-active{background:#dbeafe;color:#2563eb;}
+    .badge-inactive{background:#f3f4f6;color:#6b7280;}
+    .btn-action{padding:6px 12px;font-size:0.8rem;border-radius:6px;border:none;cursor:pointer;}
+    .btn-verify{background:var(--green-mid);color:white;}
+    .btn-delete{background:#ef4444;color:white;}
+    .search-box{border:1.5px solid var(--border);border-radius:8px;padding:10px 16px;font-size:0.9rem;width:280px;}
+    .search-box:focus{outline:none;border-color:var(--green-mid);}
+    .filter-select{border:1.5px solid var(--border);border-radius:8px;padding:10px 16px;font-size:0.9rem;min-width:150px;}
+    .pagination-btn{padding:8px 14px;border:1px solid var(--border);background:white;border-radius:6px;cursor:pointer;margin:0 2px;}
+    .pagination-btn.active{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
+    .toast-item{background:white;border-radius:12px;padding:14px 20px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;min-width:300px;animation:slideIn 0.3s ease;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="sidebar">
+  <div class="sidebar-brand">Kisan<span>Yantra</span> <span style="font-size:0.7rem;display:block;color:rgba(255,255,255,0.5);">Admin Panel</span></div>
+  <nav class="nav flex-column">
+    <div class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2"></i>Dashboard</a></div>
+    <div class="nav-item"><a class="nav-link" href="users.html"><i class="bi bi-people"></i>Users</a></div>
+    <div class="nav-item"><a class="nav-link active" href="equipment.html"><i class="bi bi-tractor"></i>Equipment</a></div>
+    <div class="nav-item"><a class="nav-link" href="orders.html"><i class="bi bi-bag"></i>Orders</a></div>
+    <div class="nav-item"><a class="nav-link" href="banners.html"><i class="bi bi-images"></i>Banners</a></div>
+    <div class="nav-item"><a class="nav-link" href="coupons.html"><i class="bi bi-tag"></i>Coupons</a></div>
+    <div class="nav-item" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);">
+      <a class="nav-link" href="../index.html"><i class="bi bi-box-arrow-left"></i>Logout</a>
+    </div>
+  </nav>
+</div>
+
+<div class="main-content">
+  <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h4 style="font-family:'Playfair Display',serif;font-weight:700;color:var(--green-dark);margin-bottom:4px;">Equipment Management</h4>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Verify, manage, and moderate equipment listings</p>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <input type="text" class="search-box" placeholder="Search equipment..." id="searchInput">
+      <select class="filter-select" id="categoryFilter">
+        <option value="">All Categories</option>
+        <option value="tractor">Tractors</option>
+        <option value="harvester">Harvesters</option>
+        <option value="tiller">Tillers</option>
+        <option value="sprayer">Sprayers</option>
+        <option value="irrigation">Irrigation</option>
+      </select>
+      <select class="filter-select" id="statusFilter">
+        <option value="">All Status</option>
+        <option value="verified">Verified</option>
+        <option value="unverified">Unverified</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Total Equipment</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">1,456</div>
+        <div style="font-size:0.8rem;color:#059669;"><i class="bi bi-arrow-up"></i> 8% this month</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left-color:var(--amber);">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Pending Verification</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">47</div>
+        <div style="font-size:0.8rem;color:#f59e0b;">Needs review</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left-color:var(--green-light);">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Active Listings</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">1,289</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">89% of total</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left-color:#ef4444;">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Reported Listings</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">12</div>
+        <div style="font-size:0.8rem;color:#ef4444;">Requires action</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div style="font-weight:600;color:var(--text-dark);">All Equipment</div>
+      <div>
+        <span style="font-size:0.85rem;color:var(--text-muted);">Showing 1-10 of 1,456</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead style="background:#f9fafb;">
+          <tr>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Equipment</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Category</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Owner</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Price/Day</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Bookings</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Status</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="equipmentTableBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center" style="padding:16px 24px;border-top:1px solid var(--border);">
+      <div style="font-size:0.85rem;color:var(--text-muted);">Page 1 of 146</div>
+      <div style="display:flex;gap:4px;">
+        <button class="pagination-btn"><i class="bi bi-chevron-left"></i></button>
+        <button class="pagination-btn active">1</button>
+        <button class="pagination-btn">2</button>
+        <button class="pagination-btn">3</button>
+        <button class="pagination-btn">...</button>
+        <button class="pagination-btn">146</button>
+        <button class="pagination-btn"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EQUIPMENT_DATA = [
+  {id:1,name:'Mahindra Tractor 45HP',emoji:'🚜',category:'Tractor',owner:'Vijay Shinde',district:'Belgaum',price:1200,bookings:24,isVerified:true,isActive:true,reports:0},
+  {id:2,name:'John Deere Harvester X9',emoji:'🌾',category:'Harvester',owner:'Anand Kulkarni',district:'Dharwad',price:3500,bookings:18,isVerified:true,isActive:true,reports:0},
+  {id:3,name:'Rotary Tiller Heavy Duty',emoji:'⚙️',category:'Tiller',owner:'Mohan Desai',district:'Bijapur',price:650,bookings:12,isVerified:false,isActive:true,reports:0},
+  {id:4,name:'Power Sprayer 16L',emoji:'💨',category:'Sprayer',owner:'Ravi Hegde',district:'Gadag',price:350,bookings:8,isVerified:true,isActive:true,reports:2},
+  {id:5,name:'Drip Irrigation Kit',emoji:'💧',category:'Irrigation',owner:'Suresh Patil',district:'Hubli',price:400,bookings:15,isVerified:true,isActive:true,reports:0},
+  {id:6,name:'Kubota Tractor M5071',emoji:'🚜',category:'Tractor',owner:'Prakash Rao',district:'Mysore',price:1400,bookings:31,isVerified:true,isActive:true,reports:0},
+  {id:7,name:'Mini Combine Harvester',emoji:'🌾',category:'Harvester',owner:'Ganesh Iyer',district:'Tumkur',price:2800,bookings:5,isVerified:false,isActive:true,reports:0},
+  {id:8,name:'Boom Sprayer 200L',emoji:'💨',category:'Sprayer',owner:'Nagaraj SB',district:'Shimoga',price:550,bookings:9,isVerified:true,isActive:false,reports:0},
+  {id:9,name:'Plough Disc 3-Bottom',emoji:'🌱',category:'Tiller',owner:'Kempanna DM',district:'Bagalkot',price:450,bookings:14,isVerified:true,isActive:true,reports:0},
+  {id:10,name:'Smart Irrigation System',emoji:'💧',category:'Irrigation',owner:'Shivanand Koujali',district:'Belgaum',price:600,bookings:7,isVerified:true,isActive:true,reports:1},
+];
+
+let currentEquipment = [...EQUIPMENT_DATA];
+
+function renderEquipment(equipment) {
+  const tbody = document.getElementById('equipmentTableBody');
+  if (!equipment.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">No equipment found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = equipment.map(item => `
+    <tr style="border-top:1px solid var(--border);">
+      <td style="padding:16px 20px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="equip-img">${item.emoji}</div>
+          <div>
+            <div style="font-weight:600;color:var(--text-dark);font-size:0.9rem;">${item.name}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>${item.district}</div>
+          </div>
+        </div>
+      </td>
+      <td style="padding:16px 20px;"><span class="badge-category">${item.category}</span></td>
+      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-dark);">${item.owner}</td>
+      <td style="padding:16px 20px;font-size:0.9rem;font-weight:600;color:var(--green-mid);">₹${item.price}</td>
+      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-muted);">${item.bookings}</td>
+      <td style="padding:16px 20px;">
+        ${item.reports > 0
+          ? `<span style="font-size:0.8rem;color:#ef4444;font-weight:600;">${item.reports} Reports</span>`
+          : item.isVerified
+            ? `<span class="badge-category badge-verified">${item.isActive ? 'Active' : 'Inactive'}</span>`
+            : `<span class="badge-category badge-pending">Pending</span>`
+        }
+      </td>
+      <td style="padding:16px 20px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-action btn-verify" onclick="viewEquipment(${item.id})" title="View"><i class="bi bi-eye"></i></button>
+          ${!item.isVerified ? `<button class="btn-action btn-verify" onclick="verifyEquipment(${item.id})">Verify</button>` : ''}
+          ${item.reports > 0 ? `<button class="btn-action btn-delete" onclick="viewReports(${item.id})">Reports</button>` : ''}
+          <button class="btn-action btn-delete" onclick="deleteEquipment(${item.id})" title="Delete"><i class="bi bi-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function verifyEquipment(id) {
+  const item = currentEquipment.find(e => e.id === id);
+  if (item) { item.isVerified = true; renderEquipment(currentEquipment); showToast('Equipment verified','success'); }
+}
+
+function deleteEquipment(id) {
+  if (confirm('Are you sure you want to delete this equipment listing?')) {
+    currentEquipment = currentEquipment.filter(e => e.id !== id);
+    renderEquipment(currentEquipment);
+    showToast('Equipment deleted','error');
+  }
+}
+
+function viewEquipment(id) {
+  const item = currentEquipment.find(e => e.id === id);
+  if (item) showToast(`Viewing ${item.name}`,'info');
+}
+
+function viewReports(id) {
+  const item = currentEquipment.find(e => e.id === id);
+  if (item) showToast(`${item.reports} reports for ${item.name} - viewing...`,'warning');
+}
+
+function filterEquipment() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const category = document.getElementById('categoryFilter').value;
+  const status = document.getElementById('statusFilter').value;
+
+  currentEquipment = EQUIPMENT_DATA.filter(item => {
+    const matchSearch = item.name.toLowerCase().includes(search) || item.owner.toLowerCase().includes(search) || item.district.toLowerCase().includes(search);
+    const matchCategory = !category || item.category.toLowerCase() === category;
+    const matchStatus = !status ||
+      (status === 'verified' && item.isVerified) ||
+      (status === 'unverified' && !item.isVerified) ||
+      (status === 'active' && item.isActive) ||
+      (status === 'inactive' && !item.isActive);
+    return matchSearch && matchCategory && matchStatus;
+  });
+  renderEquipment(currentEquipment);
+}
+
+document.getElementById('searchInput').addEventListener('input',filterEquipment);
+document.getElementById('categoryFilter').addEventListener('change',filterEquipment);
+document.getElementById('statusFilter').addEventListener('change',filterEquipment);
+
+function showToast(msg,type='success') {
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className='toast-item';
+  t.style.borderColor=colors[type];
+  t.innerHTML=`<span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+renderEquipment(currentEquipment);
+</script>
+</body>
+</html>

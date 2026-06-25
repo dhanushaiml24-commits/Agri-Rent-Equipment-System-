@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Management — KisanYantra Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f8f9fa;color:var(--text-dark);}
+    .sidebar{background:var(--green-dark);min-height:100vh;position:fixed;width:260px;padding-top:20px;}
+    .sidebar-brand{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber)!important;padding:0 24px 30px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:20px;}
+    .sidebar-brand span{color:var(--green-light);}
+    .nav-item{padding:0 12px;margin-bottom:4px;}
+    .nav-link{color:rgba(255,255,255,0.7)!important;padding:12px 16px;border-radius:8px;font-weight:500;font-size:0.9rem;display:flex;align-items:center;gap:12px;transition:all 0.2s;}
+    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,0.1);color:white!important;}
+    .nav-link i{font-size:1.1rem;}
+    .main-content{margin-left:260px;padding:24px 32px;}
+    .page-header{background:white;border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+    .stat-card{background:white;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border-left:4px solid var(--green-mid);}
+    .table-card{background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);overflow:hidden;}
+    .table-card .card-header{padding:16px 24px;border-bottom:1px solid var(--border);background:none;}
+    .table-card .card-body{padding:0;}
+    .user-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--green-light),var(--green-mid));display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:0.9rem;}
+    .badge-role{font-size:0.72rem;padding:4px 10px;border-radius:100px;font-weight:600;}
+    .badge-farmer{background:#e0f2fe;color:#0284c7;}
+    .badge-owner{background:#fef3c7;color:#d97706;}
+    .badge-admin{background:#fee2e2;color:#dc2626;}
+    .badge-verified{background:#d1fae5;color:#059669;}
+    .badge-banned{background:#fee2e2;color:#dc2626;}
+    .btn-action{padding:6px 12px;font-size:0.8rem;border-radius:6px;border:none;cursor:pointer;}
+    .btn-verify{background:var(--green-mid);color:white;}
+    .btn-ban{background:#ef4444;color:white;}
+    .btn-unban{background:#6b7280;color:white;}
+    .search-box{border:1.5px solid var(--border);border-radius:8px;padding:10px 16px;font-size:0.9rem;width:280px;}
+    .search-box:focus{outline:none;border-color:var(--green-mid);}
+    .filter-select{border:1.5px solid var(--border);border-radius:8px;padding:10px 16px;font-size:0.9rem;min-width:150px;}
+    .pagination-btn{padding:8px 14px;border:1px solid var(--border);background:white;border-radius:6px;cursor:pointer;margin:0 2px;}
+    .pagination-btn.active{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
+    .toast-item{background:white;border-radius:12px;padding:14px 20px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;min-width:300px;animation:slideIn 0.3s ease;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="sidebar">
+  <div class="sidebar-brand">Kisan<span>Yantra</span> <span style="font-size:0.7rem;display:block;color:rgba(255,255,255,0.5);">Admin Panel</span></div>
+  <nav class="nav flex-column">
+    <div class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2"></i>Dashboard</a></div>
+    <div class="nav-item"><a class="nav-link active" href="users.html"><i class="bi bi-people"></i>Users</a></div>
+    <div class="nav-item"><a class="nav-link" href="equipment.html"><i class="bi bi-tractor"></i>Equipment</a></div>
+    <div class="nav-item"><a class="nav-link" href="orders.html"><i class="bi bi-bag"></i>Orders</a></div>
+    <div class="nav-item"><a class="nav-link" href="banners.html"><i class="bi bi-images"></i>Banners</a></div>
+    <div class="nav-item"><a class="nav-link" href="coupons.html"><i class="bi bi-tag"></i>Coupons</a></div>
+    <div class="nav-item" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);">
+      <a class="nav-link" href="../index.html"><i class="bi bi-box-arrow-left"></i>Logout</a>
+    </div>
+  </nav>
+</div>
+
+<div class="main-content">
+  <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h4 style="font-family:'Playfair Display',serif;font-weight:700;color:var(--green-dark);margin-bottom:4px;">User Management</h4>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Manage farmers, equipment owners, and admin accounts</p>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <input type="text" class="search-box" placeholder="Search name, email, phone..." id="searchInput">
+      <select class="filter-select" id="roleFilter">
+        <option value="">All Roles</option>
+        <option value="farmer">Farmers</option>
+        <option value="owner">Owners</option>
+        <option value="admin">Admins</option>
+      </select>
+      <select class="filter-select" id="statusFilter">
+        <option value="">All Status</option>
+        <option value="verified">Verified</option>
+        <option value="unverified">Unverified</option>
+        <option value="banned">Banned</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Total Users</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">2,847</div>
+        <div style="font-size:0.8rem;color:#059669;"><i class="bi bi-arrow-up"></i> 12% this month</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left-color:var(--amber);">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Farmers</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">2,134</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">75% of total</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left-color:var(--green-light);">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Equipment Owners</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">698</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">25% of total</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left-color:#ef4444;">
+        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Banned Users</div>
+        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">15</div>
+        <div style="font-size:0.8rem;color:#ef4444;">0.5% of total</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div style="font-weight:600;color:var(--text-dark);">All Users</div>
+      <div>
+        <span style="font-size:0.85rem;color:var(--text-muted);">Showing 1-10 of 2,847</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead style="background:#f9fafb;">
+          <tr>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">User</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Role</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">District</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Phone</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Joined</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Status</th>
+            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center" style="padding:16px 24px;border-top:1px solid var(--border);">
+      <div style="font-size:0.85rem;color:var(--text-muted);">Page 1 of 285</div>
+      <div style="display:flex;gap:4px;">
+        <button class="pagination-btn"><i class="bi bi-chevron-left"></i></button>
+        <button class="pagination-btn active">1</button>
+        <button class="pagination-btn">2</button>
+        <button class="pagination-btn">3</button>
+        <button class="pagination-btn">...</button>
+        <button class="pagination-btn">285</button>
+        <button class="pagination-btn"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS_DATA = [
+  {id:1,name:'Ramesh Patil',email:'ramesh.patil@email.com',phone:'9876543210',role:'owner',district:'Belgaum',joined:'2025-08-15',isVerified:true,isBanned:false,avatar:'RP',bookings:24},
+  {id:2,name:'Lakshmi Devi',email:'lakshmi.d@email.com',phone:'9876543211',role:'farmer',district:'Mysore',joined:'2025-09-02',isVerified:true,isBanned:false,avatar:'LD',bookings:8},
+  {id:3,name:'Mahesh Kumar',email:'mahesh.k@email.com',phone:'9876543212',role:'owner',district:'Hubli',joined:'2025-07-20',isVerified:false,isBanned:false,avatar:'MK',bookings:0},
+  {id:4,name:'Sunita Rani',email:'sunita.rani@email.com',phone:'9876543213',role:'farmer',district:'Dharwad',joined:'2025-10-10',isVerified:true,isBanned:false,avatar:'SR',bookings:5},
+  {id:5,name:'John D Cruz',email:'john.cruz@email.com',phone:'9876543214',role:'owner',district:'Bangalore Rural',joined:'2025-06-05',isVerified:true,isBanned:true,avatar:'JD',bookings:12},
+  {id:6,name:'Priya Sharma',email:'priya.sharma@email.com',phone:'9876543215',role:'farmer',district:'Mangalore',joined:'2025-11-01',isVerified:true,isBanned:false,avatar:'PS',bookings:3},
+  {id:7,name:'Vijay Singh',email:'vijay.singh@email.com',phone:'9876543216',role:'owner',district:'Belgaum',joined:'2025-08-25',isVerified:true,isBanned:false,avatar:'VS',bookings:31},
+  {id:8,name:'Anita Kumari',email:'anita.k@email.com',phone:'9876543217',role:'farmer',district:'Udupi',joined:'2025-10-28',isVerified:false,isBanned:false,avatar:'AK',bookings:0},
+  {id:9,name:'Ravi Hegde',email:'ravi.h@email.com',phone:'9876543218',role:'owner',district:'Bijapur',joined:'2025-05-12',isVerified:true,isBanned:false,avatar:'RH',bookings:45},
+  {id:10,name:'Meera Bai',email:'meera.bai@email.com',phone:'9876543219',role:'farmer',district:'Raichur',joined:'2025-09-18',isVerified:true,isBanned:false,avatar:'MB',bookings:11},
+];
+
+let currentUsers = [...USERS_DATA];
+
+function renderUsers(users) {
+  const tbody = document.getElementById('usersTableBody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">No users found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(user => `
+    <tr style="border-top:1px solid var(--border);">
+      <td style="padding:16px 20px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="user-avatar">${user.avatar}</div>
+          <div>
+            <div style="font-weight:600;color:var(--text-dark);font-size:0.9rem;">${user.name}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">${user.email}</div>
+          </div>
+        </div>
+      </td>
+      <td style="padding:16px 20px;"><span class="badge-role badge-${user.role}">${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</span></td>
+      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-dark);">${user.district}</td>
+      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-muted);">${user.phone}</td>
+      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-muted);">${user.joined}</td>
+      <td style="padding:16px 20px;">
+        ${user.isBanned
+          ? '<span class="badge-role badge-banned">Banned</span>'
+          : user.isVerified
+            ? '<span class="badge-role badge-verified">Verified</span>'
+            : '<span style="font-size:0.8rem;color:#f59e0b;">Pending</span>'
+        }
+      </td>
+      <td style="padding:16px 20px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-action btn-verify" onclick="viewUser(${user.id})" title="View Details"><i class="bi bi-eye"></i></button>
+          ${!user.isBanned && user.role !== 'admin' ? `
+            ${!user.isVerified ? `<button class="btn-action btn-verify" onclick="verifyUser(${user.id})">Verify</button>` : ''}
+            <button class="btn-action btn-ban" onclick="toggleBan(${user.id})">Ban</button>
+          ` : ''}
+          ${user.isBanned ? `<button class="btn-action btn-unban" onclick="toggleBan(${user.id})">Unban</button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function verifyUser(id) {
+  const user = currentUsers.find(u => u.id === id);
+  if (user) { user.isVerified = true; renderUsers(currentUsers); showToast('User verified successfully','success'); }
+}
+
+function toggleBan(id) {
+  const user = currentUsers.find(u => u.id === id);
+  if (user) { user.isBanned = !user.isBanned; renderUsers(currentUsers); showToast(user.isBanned ? 'User banned' : 'User unbanned',user.isBanned ? 'error' : 'success'); }
+}
+
+function viewUser(id) {
+  const user = currentUsers.find(u => u.id === id);
+  if (user) showToast(`Viewing ${user.name} - ${user.bookings} bookings`,'info');
+}
+
+function filterUsers() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const role = document.getElementById('roleFilter').value;
+  const status = document.getElementById('statusFilter').value;
+
+  currentUsers = USERS_DATA.filter(user => {
+    const matchSearch = user.name.toLowerCase().includes(search) || user.email.toLowerCase().includes(search) || user.phone.includes(search);
+    const matchRole = !role || user.role === role;
+    const matchStatus = !status ||
+      (status === 'verified' && user.isVerified) ||
+      (status === 'unverified' && !user.isVerified) ||
+      (status === 'banned' && user.isBanned);
+    return matchSearch && matchRole && matchStatus;
+  });
+  renderUsers(currentUsers);
+}
+
+document.getElementById('searchInput').addEventListener('input',filterUsers);
+document.getElementById('roleFilter').addEventListener('change',filterUsers);
+document.getElementById('statusFilter').addEventListener('change',filterUsers);
+
+function showToast(msg,type='success') {
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className='toast-item';
+  t.style.borderColor=colors[type];
+  t.innerHTML=`<span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+renderUsers(currentUsers);
+</script>
+</body>
+</html>

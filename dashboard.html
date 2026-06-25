@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Owner Dashboard — KisanYantra</title>
+  <title>Dashboard — KisanYantra</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
-  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
   <style>
     :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;--sidebar-w:250px;}
     *{margin:0;padding:0;box-sizing:border-box;}
@@ -16,407 +15,947 @@
     .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
     .sidebar-brand .logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber);}
     .sidebar-brand .logo span{color:var(--green-light);}
-    .sidebar-brand .role-badge{display:inline-block;background:rgba(233,168,36,0.2);color:var(--amber);font-size:0.72rem;font-weight:600;padding:3px 10px;border-radius:100px;margin-top:6px;letter-spacing:0.5px;}
+    .sidebar-brand .role-badge{display:inline-block;background:rgba(82,183,136,0.2);color:var(--green-light);font-size:0.72rem;font-weight:600;padding:3px 10px;border-radius:100px;margin-top:6px;letter-spacing:0.5px;}
     .nav-section{padding:16px 14px 6px;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);}
     .sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 18px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.9rem;font-weight:500;border-radius:8px;margin:2px 10px;transition:all 0.2s;position:relative;}
     .sidebar-link i{font-size:1rem;width:18px;text-align:center;}
     .sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,0.1);color:white;}
     .sidebar-link.active{background:rgba(82,183,136,0.2);color:var(--green-light);}
     .sidebar-link.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--green-light);border-radius:0 2px 2px 0;}
-    /* Red active for booking requests */
-    .sidebar-link.requests-active{background:rgba(239,68,68,0.15)!important;color:#ef4444!important;}
-    .sidebar-link.requests-active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:#ef4444;border-radius:0 2px 2px 0;}
+    /* Red active state for My Bookings */
+    .sidebar-link.bookings-active{background:rgba(239,68,68,0.15)!important;color:#ef4444!important;}
+    .sidebar-link.bookings-active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:#ef4444;border-radius:0 2px 2px 0;}
     .badge-pill{background:var(--amber);color:var(--green-dark);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto;}
     .notif-pill{background:#ef4444;color:white;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
     .sidebar-user{margin-top:auto;padding:18px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:12px;}
     .user-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-light));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:var(--green-dark);flex-shrink:0;}
     .user-info strong{color:white;font-size:0.88rem;display:block;}
     .user-info span{color:rgba(255,255,255,0.5);font-size:0.75rem;}
+    .logout-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);font-size:1rem;transition:color 0.2s;padding:4px;}
+    .logout-btn:hover{color:#ef4444;}
     .dash-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
     .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
     .topbar h5{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--green-dark);margin:0;}
     .topbar-right{display:flex;align-items:center;gap:12px;}
     .notif-btn{width:36px;height:36px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:1rem;position:relative;transition:all 0.2s;}
     .notif-btn:hover{border-color:var(--green-mid);color:var(--green-mid);}
-    .notif-btn .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;display:none;}
-    .notif-btn.has-notif .dot{display:block;}
+    .notif-dot{width:8px;height:8px;background:#ef4444;border-radius:50%;position:absolute;top:6px;right:6px;border:1.5px solid white;}
+    .btn-new-booking{background:var(--amber);color:var(--green-dark);border:none;border-radius:8px;padding:9px 18px;font-weight:700;font-size:0.88rem;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;transition:background 0.2s;text-decoration:none;}
+    .btn-new-booking:hover{background:var(--amber-light);color:var(--green-dark);}
     .dash-content{flex:1;overflow-y:auto;padding:26px 28px;}
+    .welcome-banner{background:linear-gradient(135deg,var(--green-mid) 0%,var(--green-dark) 100%);border-radius:16px;padding:24px 28px;margin-bottom:26px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;overflow:hidden;}
+    .welcome-banner::before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.05);}
+    .welcome-banner h4{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:white;margin-bottom:4px;}
+    .welcome-banner p{color:rgba(255,255,255,0.72);font-size:0.9rem;margin:0;}
+    .weather-widget{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:14px 18px;text-align:center;flex-shrink:0;cursor:pointer;transition:all 0.2s;}
+    .weather-widget:hover{background:rgba(255,255,255,0.18);}
+    .weather-widget .temp{font-size:1.8rem;font-weight:700;color:white;}
+    .weather-widget .desc{font-size:0.78rem;color:rgba(255,255,255,0.7);}
+    .stat-card{background:var(--white);border-radius:14px;padding:20px 22px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all 0.2s;cursor:pointer;}
+    .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,58,42,0.1);}
+    .stat-card .stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:14px;}
+    .stat-card h3{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--text-dark);margin-bottom:2px;}
+    .stat-card p{font-size:0.83rem;color:var(--text-muted);margin:0;}
+    .stat-card .trend{font-size:0.78rem;font-weight:600;display:flex;align-items:center;gap:3px;margin-top:6px;}
+    .trend.up{color:#16a34a;}
+    .trend.down{color:#dc2626;}
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+    .section-header h6{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--green-dark);margin:0;}
+    .btn-view-all{background:transparent;color:var(--green-mid);border:1.5px solid var(--green-mid);border-radius:7px;padding:6px 16px;font-weight:600;font-size:0.82rem;cursor:pointer;transition:all 0.2s;text-decoration:none;font-family:'DM Sans',sans-serif;}
+    .btn-view-all:hover{background:rgba(45,106,79,0.07);}
+    .table-card{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+    .booking-table{width:100%;border-collapse:collapse;}
+    .booking-table th{background:#f8faf8;padding:12px 18px;text-align:left;font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+    .booking-table td{padding:14px 18px;font-size:0.88rem;color:var(--text-dark);border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+    .booking-table tr:last-child td{border-bottom:none;}
+    .booking-table tr:hover td{background:#fafcfa;}
+    .equip-cell{display:flex;align-items:center;gap:12px;}
+    .equip-thumb{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+    .equip-cell strong{font-size:0.9rem;display:block;color:var(--text-dark);}
+    .equip-cell span{font-size:0.78rem;color:var(--text-muted);}
+    .status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:100px;font-size:0.75rem;font-weight:700;}
+    .status-active{background:rgba(82,183,136,0.15);color:#15803d;}
+    .status-pending{background:rgba(233,168,36,0.15);color:#b45309;}
+    .status-completed{background:rgba(59,130,246,0.12);color:#1d4ed8;}
+    .status-cancelled{background:rgba(239,68,68,0.12);color:#b91c1c;}
+    .btn-action{background:none;border:none;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:0.85rem;transition:background 0.2s;}
+    .btn-action:hover{background:#f3f4f6;}
+    .quick-card{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--border);text-align:center;cursor:pointer;transition:all 0.25s;text-decoration:none;display:block;}
+    .quick-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,58,42,0.1);border-color:var(--green-light);}
+    .quick-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 12px;}
+    .quick-card h6{font-size:0.88rem;font-weight:700;color:var(--text-dark);margin-bottom:3px;}
+    .quick-card p{font-size:0.78rem;color:var(--text-muted);margin:0;}
+    .forecast-card{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--border);}
+    .forecast-day{text-align:center;flex:1;}
+    .forecast-day .day-name{font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;}
+    .forecast-day .icon{font-size:1.6rem;margin-bottom:4px;}
+    .forecast-day .temp{font-size:0.88rem;font-weight:700;color:var(--text-dark);}
+    .forecast-day .rain{font-size:0.72rem;color:#3b82f6;}
+    .forecast-divider{width:1px;background:var(--border);}
     .mobile-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:1.4rem;color:var(--green-dark);}
-    /* Stats */
-    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
-    .stat-card{background:var(--white);border-radius:14px;padding:20px 24px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;}
-    .stat-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
-    .stat-icon.earnings{background:rgba(233,168,36,0.15);}
-    .stat-icon.requests{background:rgba(239,68,68,0.1);}
-    .stat-icon.equipment{background:rgba(45,106,79,0.1);}
-    .stat-icon.rating{background:rgba(139,92,246,0.1);}
-    .stat-info h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text-dark);margin:0;}
-    .stat-info p{font-size:0.82rem;color:var(--text-muted);margin:4px 0 0;}
-    /* Request Cards */
-    .request-section{background:var(--white);border-radius:16px;padding:24px;border:1px solid var(--border);margin-bottom:24px;}
-    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-    .section-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--green-dark);display:flex;align-items:center;gap:10px;}
-    .section-title i{color:var(--green-mid);}
-    .request-card{display:flex;align-items:center;gap:16px;padding:16px;background:#f9fafb;border-radius:12px;margin-bottom:12px;border:1px solid var(--border);transition:all 0.2s;}
-    .request-card:hover{border-color:var(--green-light);}
-    .request-card.new-request{border-left:4px solid #ef4444;background:#fef2f2;}
-    .req-emoji{width:50px;height:50px;border-radius:10px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
-    .req-info{flex:1;}
-    .req-info h6{font-weight:700;color:var(--text-dark);margin-bottom:4px;}
-    .req-meta{font-size:0.82rem;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:8px;}
-    .req-meta span{display:flex;align-items:center;gap:4px;}
-    .req-price{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--green-mid);}
-    .req-actions{display:flex;gap:8px;flex-wrap:wrap;}
-    .btn-action{font-size:0.82rem;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-weight:600;transition:all 0.2s;}
-    .btn-accept{background:var(--green-mid);color:white;}
-    .btn-accept:hover{background:var(--green-dark);}
-    .btn-decline{background:transparent;color:var(--text-muted);border:1.5px solid var(--border);}
-    .btn-decline:hover{border-color:#ef4444;color:#ef4444;}
-    .badge-status{font-size:0.7rem;padding:4px 10px;border-radius:100px;font-weight:600;}
-    .badge-pending{background:#fef3c7;color:#d97706;}
-    .badge-confirmed{background:#d1fae5;color:#059669;}
-    .badge-ongoing{background:#fce7f3;color:#db2777;}
-    .badge-completed{background:#dbeafe;color:#2563eb;}
-    /* Equipment Status */
-    .equip-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px;text-align:center;}
-    .equip-status-item{padding:16px;background:#f9fafb;border-radius:12px;border:1px solid var(--border);}
-    .equip-status-item.active{border-color:var(--green-light);background:#f0fdf4;}
-    .equip-status-item.rented{background:#fef3c7;border-color:#f59e0b;}
-    .equip-status-item.maintenance{background:#e0e7ff;border-color:#6366f1;}
-    .equip-status-count{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;}
-    .equip-status-label{font-size:0.8rem;color:var(--text-muted);}
-    /* Quick Actions */
-    .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;}
-    .quick-card{background:var(--white);border-radius:12px;padding:18px;text-align:center;border:1px solid var(--border);cursor:pointer;transition:all 0.2s;text-decoration:none;display:block;}
-    .quick-card:hover{border-color:var(--green-mid);transform:translateY(-2px);}
-    .quick-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 10px;}
-    .quick-card h6{font-weight:600;color:var(--text-dark);font-size:0.9rem;margin:0;}
-    .quick-card p{font-size:0.75rem;color:var(--text-muted);margin:4px 0 0;}
+    /* NOTIFICATION PANEL */
+    .notif-panel{display:none;position:fixed;top:70px;right:20px;width:320px;background:white;border-radius:14px;border:1px solid var(--border);box-shadow:0 12px 40px rgba(0,0,0,0.15);z-index:1000;overflow:hidden;}
+    .notif-panel.open{display:block;}
+    .notif-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .notif-item{padding:12px 18px;border-bottom:1px solid #f3f4f6;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:background 0.2s;}
+    .notif-item:hover{background:#f9fafb;}
+    .notif-item.unread{background:#f0fdf4;}
+    .notif-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+    .notif-text strong{font-size:0.85rem;display:block;color:var(--text-dark);}
+    .notif-text span{font-size:0.78rem;color:var(--text-muted);}
+    /* PROFILE PANEL */
+    .profile-panel{display:none;position:fixed;top:70px;right:20px;width:280px;background:white;border-radius:14px;border:1px solid var(--border);box-shadow:0 12px 40px rgba(0,0,0,0.15);z-index:1000;overflow:hidden;}
+    .profile-panel.open{display:block;}
+    /* MODALS */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:3000;align-items:center;justify-content:center;padding:16px;}
+    .modal-overlay.show{display:flex;}
+    .modal-box{background:white;border-radius:16px;padding:28px;max-width:420px;width:100%;position:relative;animation:popIn 0.25s ease;}
+    @keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+    /* RATING STARS */
+    .star-rating{display:flex;gap:6px;font-size:1.8rem;cursor:pointer;justify-content:center;margin:12px 0;}
+    .star-rating span{color:#e5e7eb;transition:color 0.15s;}
+    .star-rating span.active{color:var(--amber);}
+    /* TOAST */
     .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
     .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
     .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
     @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
-    @media(max-width:900px){.dash-sidebar{display:none;position:fixed;z-index:2000;height:100%;width:260px;}.dash-sidebar.open{display:flex;}.mobile-menu-btn{display:block;}.dash-content{padding:18px 16px;}}
+    /* SKELETON LOADER */
+    .skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    @media(max-width:900px){
+      .dash-sidebar{display:none;position:fixed;z-index:2000;height:100%;width:260px;}
+      .dash-sidebar.open{display:flex;}
+      .mobile-menu-btn{display:block;}
+      .dash-content{padding:18px 16px;}
+      .topbar{padding:12px 16px;}
+      .welcome-banner{flex-direction:column;}
+      .weather-widget{width:100%;}
+    }
   </style>
 </head>
 <body>
 
 <div class="toast-container" id="toastContainer"></div>
 
+<!-- SIDEBAR -->
 <aside class="dash-sidebar" id="dashSidebar">
   <div class="sidebar-brand">
     <div class="logo">Kisan<span>Yantra</span></div>
-    <div class="role-badge" id="roleBadge">🚜 Owner Account</div>
+    <div class="role-badge" id="roleBadge">🌾 Farmer Account</div>
   </div>
-
+  <div class="nav-section">Main</div>
   <a href="dashboard.html" class="sidebar-link active"><i class="bi bi-speedometer2"></i>Dashboard</a>
-
-  <div class="nav-section">My Business</div>
-  <a href="#requests" class="sidebar-link requests-active" onclick="scrollToRequests();return false;">
-    <i class="bi bi-inbox"></i>Booking Requests <span class="badge-pill" id="pendingCount">3</span>
-  </a>
-  <a href="products.html" class="sidebar-link"><i class="bi bi-tractor"></i>My Equipment</a>
-  <a href="wallet.html" class="sidebar-link"><i class="bi bi-wallet2"></i>Wallet</a>
-
-  <div class="nav-section">Support</div>
-  <a href="notifications.html" class="sidebar-link"><i class="bi bi-bell"></i>Notifications <span class="notif-pill">2</span></a>
+  <a href="equipment.html" class="sidebar-link"><i class="bi bi-grid-3x3-gap"></i>Browse Equipment</a>
+  <div class="nav-section">My Activity</div>
+  <a href="#bookings" class="sidebar-link bookings-active" onclick="scrollToBookings();return false;"><i class="bi bi-calendar-check"></i>My Bookings <span class="badge-pill" id="activeBookingCount">3</span></a>
+  <a href="wishlist.html" class="sidebar-link"><i class="bi bi-heart"></i>Wishlist <span class="badge-pill" id="wishlistCount">5</span></a>
+  <a href="notifications.html" class="sidebar-link"><i class="bi bi-chat-dots"></i>Messages <span class="notif-pill">2</span></a>
+  <a href="rental-history.html" class="sidebar-link"><i class="bi bi-clock-history"></i>Rental History</a>
+  <div class="nav-section">Account</div>
   <a href="profile.html" class="sidebar-link"><i class="bi bi-person-circle"></i>My Profile</a>
+  <a href="#" class="sidebar-link"><i class="bi bi-geo-alt"></i>My Farms</a>
+  <a href="notifications.html" class="sidebar-link"><i class="bi bi-bell"></i>Notifications</a>
   <a href="settings.html" class="sidebar-link"><i class="bi bi-gear"></i>Settings</a>
-  <a href="../dashboard.html" class="sidebar-link" style="color:var(--amber);"><i class="bi bi-arrow-left-circle"></i>Switch to Farmer</a>
-
+  <a href="farmer-help.html" class="sidebar-link" id="farmerHelpLink"><i class="bi bi-life-preserver"></i>Farmer Help</a>
+  <!-- Owner only: Add Equipment -->
+  <a href="#" class="sidebar-link" id="addEquipLink" onclick="showAddEquipmentModal()" style="display:none;"><i class="bi bi-plus-circle"></i>Add Equipment</a>
   <div class="sidebar-user">
-    <div class="user-avatar" id="userAvatar">VS</div>
+    <div class="user-avatar" id="sidebarAvatar">RS</div>
     <div class="user-info">
-      <strong id="userName">Vijay Shinde</strong>
-      <span>Owner</span>
+      <strong id="sidebarName">Ramesh Shinde</strong>
+      <span id="sidebarEmail">ramesh@email.com</span>
     </div>
+    <button class="logout-btn" title="Logout" onclick="confirmLogout()"><i class="bi bi-box-arrow-right"></i></button>
   </div>
 </aside>
 
-<main class="dash-main">
-  <header class="topbar">
-    <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
-    <h5>Owner Dashboard</h5>
+<!-- MAIN -->
+<div class="dash-main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-14">
+      <button class="mobile-menu-btn d-lg-none" onclick="document.getElementById('dashSidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <h5 id="greetingMsg">Good Morning, Ramesh 👋</h5>
+    </div>
     <div class="topbar-right">
-      <button class="notif-btn" onclick="window.location='notifications.html'">
+      <div class="notif-btn" onclick="openNotifPanel()" id="notifBtnTop">
         <i class="bi bi-bell"></i>
-        <span class="dot"></span>
-      </button>
-      <button class="notif-btn" onclick="toggleSidebar()">
-        <i class="bi bi-list"></i>
-      </button>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="notif-btn" onclick="showProfile()">
+        <i class="bi bi-person-circle"></i>
+      </div>
+      <a href="equipment.html" class="btn-new-booking"><i class="bi bi-plus-lg"></i>New Booking</a>
     </div>
-  </header>
+  </div>
 
+  <!-- CONTENT -->
   <div class="dash-content">
-    <!-- Stats -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-icon earnings"><i class="bi bi-currency-rupee" style="color:var(--amber);"></i></div>
-        <div class="stat-info">
-          <h3 id="totalEarnings">₹1,84,750</h3>
-          <p>Total Earnings</p>
+
+    <!-- WELCOME BANNER -->
+    <div class="welcome-banner">
+      <div>
+        <h4 id="bannerTitle">Ready for the harvest season? 🌾</h4>
+        <p id="bannerSub">You have 2 active bookings and 1 upcoming. Weather looks good for the next 3 days.</p>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          <a href="equipment.html" style="background:var(--amber);color:var(--green-dark);font-weight:700;font-size:0.85rem;padding:9px 18px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"><i class="bi bi-search"></i>Find Equipment</a>
+          <a href="#bookings" style="background:rgba(255,255,255,0.15);color:white;font-weight:600;font-size:0.85rem;padding:9px 18px;border-radius:8px;text-decoration:none;" onclick="scrollToBookings()">View Bookings</a>
         </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon requests"><i class="bi bi-inbox" style="color:#ef4444;"></i></div>
-        <div class="stat-info">
-          <h3 id="pendingRequests">3</h3>
-          <p>Pending Requests</p>
+      <div class="weather-widget" onclick="showWeatherDetail()">
+        <div style="font-size:2rem;margin-bottom:4px;" id="weatherIcon">⛅</div>
+        <div class="temp" id="weatherTemp">28°C</div>
+        <div class="desc" id="weatherLoc">Belgaum, KA</div>
+        <div class="desc" style="margin-top:3px;" id="weatherDesc">Partly Cloudy</div>
+        <div class="desc" style="margin-top:4px;font-size:0.72rem;opacity:0.7;" id="weatherUpdate">Tap to refresh</div>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card" onclick="scrollToBookings()">
+          <div class="stat-icon" style="background:rgba(45,106,79,0.12);color:var(--green-mid);"><i class="bi bi-calendar-check"></i></div>
+          <h3 id="totalBookings">8</h3><p>Total Bookings</p>
+          <div class="trend up"><i class="bi bi-arrow-up"></i>+2 this month</div>
         </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon equipment"><i class="bi bi-tractor" style="color:var(--green-mid);"></i></div>
-        <div class="stat-info">
-          <h3 id="totalEquipment">6</h3>
-          <p>My Equipment</p>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card" onclick="filterBookings('active')">
+          <div class="stat-icon" style="background:rgba(233,168,36,0.12);color:var(--amber);"><i class="bi bi-calendar3"></i></div>
+          <h3 id="activeRentals">2</h3><p>Active Rentals</p>
+          <div class="trend up"><i class="bi bi-circle-fill" style="font-size:0.5rem;color:#16a34a;"></i>Running now</div>
         </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon rating"><i class="bi bi-star-fill" style="color:var(--amber);"></i></div>
-        <div class="stat-info">
-          <h3>4.8</h3>
-          <p>Avg Rating</p>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(59,130,246,0.12);color:#3b82f6;"><i class="bi bi-cash-stack"></i></div>
+          <h3 id="totalSpent">₹8.4K</h3><p>Total Spent</p>
+          <div class="trend down"><i class="bi bi-arrow-down"></i>₹1.2K saved vs buying</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card" onclick="showWishlist()">
+          <div class="stat-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="bi bi-heart-fill"></i></div>
+          <h3 id="wishlistStat">5</h3><p>Wishlist Items</p>
+          <div class="trend up" style="color:var(--text-muted);">3 available now</div>
         </div>
       </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="request-section">
+    <!-- BOOKINGS TABLE -->
+    <div id="bookings" class="mb-4">
       <div class="section-header">
-        <div class="section-title"><i class="bi bi-lightning-charge"></i>Quick Actions</div>
-      </div>
-      <div class="quick-grid">
-        <a href="products.html" class="quick-card">
-          <div class="quick-icon" style="background:rgba(45,106,79,0.1);color:var(--green-mid);"><i class="bi bi-plus-circle"></i></div>
-          <h6>Add Equipment</h6>
-          <p>List new item</p>
-        </a>
-        <a href="products.html" class="quick-card">
-          <div class="quick-icon" style="background:rgba(233,168,36,0.1);color:var(--amber);"><i class="bi bi-calendar-check"></i></div>
-          <h6>Availability</h6>
-          <p>Manage dates</p>
-        </a>
-        <a href="wallet.html" class="quick-card">
-          <div class="quick-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;"><i class="bi bi-cash-stack"></i></div>
-          <h6>Withdraw</h6>
-          <p>Get earnings</p>
-        </a>
-        <a href="notifications.html" class="quick-card">
-          <div class="quick-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="bi bi-chat-dots"></i></div>
-          <h6>Messages</h6>
-          <p>View all</p>
-        </a>
-      </div>
-    </div>
-
-    <!-- Equipment Status -->
-    <div class="request-section">
-      <div class="section-header">
-        <div class="section-title"><i class="bi bi-grid-3x3"></i>Equipment Status</div>
-        <a href="products.html" style="color:var(--green-mid);font-size:0.9rem;font-weight:600;">View All</a>
-      </div>
-      <div class="equip-status-grid">
-        <div class="equip-status-item active">
-          <div class="equip-status-count" style="color:var(--green-mid);">4</div>
-          <div class="equip-status-label">Available</div>
+        <h6>My Bookings</h6>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <input type="text" id="bookingSearch" placeholder="Search bookings..." oninput="searchBookings()" style="padding:6px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:0.82rem;font-family:'DM Sans',sans-serif;outline:none;width:160px;"/>
+          <select id="statusFilter" onchange="filterBookings(this.value)" style="border:1.5px solid var(--border);border-radius:7px;padding:6px 12px;font-size:0.82rem;font-family:'DM Sans',sans-serif;color:var(--text-dark);outline:none;background:white;">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <a href="equipment.html" class="btn-view-all">+ New Booking</a>
         </div>
-        <div class="equip-status-item rented">
-          <div class="equip-status-count" style="color:#f59e0b;">1</div>
-          <div class="equip-status-label">On Rent</div>
+      </div>
+      <div class="table-card">
+        <div style="overflow-x:auto;">
+          <table class="booking-table">
+            <thead>
+              <tr>
+                <th>Equipment</th>
+                <th>Dates</th>
+                <th>Days</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
         </div>
-        <div class="equip-status-item maintenance">
-          <div class="equip-status-count" style="color:#6366f1;">1</div>
-          <div class="equip-status-label">Maintenance</div>
+        <div id="noBookingsMsg" style="display:none;text-align:center;padding:40px;color:var(--text-muted);">
+          <i class="bi bi-calendar-x" style="font-size:2.5rem;display:block;margin-bottom:12px;"></i>
+          <strong>No bookings found</strong><br>
+          <a href="equipment.html" style="color:var(--green-mid);font-weight:600;text-decoration:none;">Browse equipment to book →</a>
         </div>
       </div>
     </div>
 
-    <!-- Booking Requests -->
-    <div class="request-section" id="requestsSection">
-      <div class="section-header">
-        <div class="section-title"><i class="bi bi-inbox"></i>Booking Requests</div>
-        <span style="font-size:0.85rem;color:var(--text-muted);">Live updates enabled</span>
+    <!-- QUICK ACTIONS + WEATHER FORECAST -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="section-header"><h6>Quick Actions</h6></div>
+        <div class="row g-3">
+          <div class="col-6 col-md-3"><a href="equipment.html" class="quick-card"><div class="quick-icon" style="background:rgba(45,106,79,0.1);color:var(--green-mid);"><i class="bi bi-search"></i></div><h6>Browse</h6><p>Find equipment</p></a></div>
+          <div class="col-6 col-md-3"><a href="#bookings" class="quick-card" onclick="scrollToBookings();return false;"><div class="quick-icon" style="background:rgba(233,168,36,0.12);color:var(--amber);"><i class="bi bi-calendar3"></i></div><h6>Bookings</h6><p>Manage rentals</p></a></div>
+          <div class="col-6 col-md-3"><a href="notifications.html" class="quick-card"><div class="quick-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6;"><i class="bi bi-chat-dots"></i></div><h6>Messages</h6><p>Talk to owners</p></a></div>
+          <div class="col-6 col-md-3"><a href="cart.html" class="quick-card"><div class="quick-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="bi bi-cart3"></i></div><h6>Cart</h6><p>${(JSON.parse(localStorage.getItem('ky_cart')||'[]').length)} items</p></a></div>
+          <div class="col-6 col-md-3"><a href="#" class="quick-card" onclick="showWishlist()"><div class="quick-icon" style="background:rgba(239,68,68,0.08);color:#ef4444;"><i class="bi bi-heart"></i></div><h6>Wishlist</h6><p>Saved items</p></a></div>
+        </div>
       </div>
-      <div id="requestsContainer">
+      <div class="col-lg-5">
+        <div class="section-header"><h6>Weather Forecast — <span id="forecastCity">Belgaum</span></h6></div>
+        <div class="forecast-card">
+          <div class="d-flex align-items-center" style="gap:0;" id="forecastStrip">
+            <!-- Populated by JS -->
+          </div>
+          <div style="margin-top:14px;background:#f0fdf4;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:var(--green-mid);" id="weatherTip">
+            <i class="bi bi-lightbulb me-1"></i><strong>Tip:</strong> Loading weather advice...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECOMMENDED EQUIPMENT -->
+    <div class="mb-4">
+      <div class="section-header">
+        <h6>Recommended For You</h6>
+        <a href="equipment.html" class="btn-view-all">View All</a>
+      </div>
+      <div class="row g-3" id="recommendedGrid">
         <!-- Populated by JS -->
       </div>
     </div>
-  </div>
-</main>
 
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">
+    <strong style="font-size:0.95rem;">Notifications</strong>
+    <button onclick="markAllRead()" style="background:none;border:none;color:var(--green-mid);font-size:0.82rem;font-weight:600;cursor:pointer;">Mark all read</button>
+  </div>
+  <div id="notifList"></div>
+  <div style="padding:12px 18px;text-align:center;">
+    <a href="#" style="font-size:0.82rem;color:var(--green-mid);font-weight:600;text-decoration:none;">View all notifications</a>
+  </div>
+</div>
+
+<!-- BOOKING DETAIL MODAL -->
+<div class="modal-overlay" id="bookDetailModal">
+  <div class="modal-box">
+    <button onclick="closeModal('bookDetailModal')" style="position:absolute;top:14px;right:16px;background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-muted);"><i class="bi bi-x"></i></button>
+    <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:16px;">Booking Details</h5>
+    <div id="bookDetailContent"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:white;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.88rem;cursor:pointer;" onclick="closeModal('bookDetailModal')">Close</button>
+      <button style="flex:1;padding:10px;border:none;border-radius:8px;background:var(--green-mid);color:white;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.88rem;cursor:pointer;" onclick="contactOwnerFromDetail()"><i class="bi bi-chat-dots me-1"></i>Contact Owner</button>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal-box">
+    <button onclick="closeModal('reviewModal')" style="position:absolute;top:14px;right:16px;background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-muted);"><i class="bi bi-x"></i></button>
+    <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:8px;">Write a Review</h5>
+    <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:14px;" id="reviewEquipName">–</p>
+    <div class="star-rating" id="reviewStars">
+      <span onclick="setReviewStar(1)">★</span><span onclick="setReviewStar(2)">★</span>
+      <span onclick="setReviewStar(3)">★</span><span onclick="setReviewStar(4)">★</span><span onclick="setReviewStar(5)">★</span>
+    </div>
+    <div id="starLabel" style="text-align:center;font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;"></div>
+    <textarea id="reviewTextArea" placeholder="Share your experience..." style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;resize:vertical;min-height:90px;outline:none;"></textarea>
+    <button onclick="submitReview()" style="width:100%;margin-top:12px;padding:11px;background:var(--green-mid);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;"><i class="bi bi-star-fill"></i>Submit Review</button>
+  </div>
+</div>
+
+<!-- CANCEL CONFIRM MODAL -->
+<div class="modal-overlay" id="cancelModal">
+  <div class="modal-box" style="text-align:center;">
+    <div style="width:64px;height:64px;border-radius:50%;background:#fef2f2;border:2px solid #fecaca;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px;">❌</div>
+    <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:8px;">Cancel Booking?</h5>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:8px;" id="cancelEquipName">–</p>
+    <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#b45309;margin-bottom:18px;text-align:left;">
+      <i class="bi bi-info-circle me-1"></i>Cancellation policy: Full refund if cancelled 24h before start date. 50% refund within 24h.
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeModal('cancelModal')" style="flex:1;padding:11px;border:1.5px solid var(--border);border-radius:8px;background:white;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">Keep Booking</button>
+      <button onclick="doCancelBooking()" style="flex:1;padding:11px;border:none;border-radius:8px;background:#ef4444;color:white;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EQUIPMENT MODAL -->
+<div class="modal-overlay" id="addEquipModal">
+  <div class="modal-box" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin:0;">Add New Equipment</h5>
+      <button onclick="closeModal('addEquipModal')" style="background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--text-muted);"><i class="bi bi-x"></i></button>
+    </div>
+    <form id="addEquipForm" onsubmit="submitAddEquipment(event)">
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Equipment Name *</label>
+        <input type="text" id="equipName" required placeholder="e.g., Mahindra Tractor 45HP" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Category *</label>
+          <select id="equipCategory" required style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;background:white;">
+            <option value="">Select</option>
+            <option value="1">Tractor</option>
+            <option value="2">Harvester</option>
+            <option value="3">Tiller</option>
+            <option value="4">Sprayer</option>
+            <option value="5">Irrigation</option>
+            <option value="6">Plough</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Price/Day (₹) *</label>
+          <input type="number" id="equipPrice" required placeholder="1200" min="100" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Brand</label>
+          <input type="text" id="equipBrand" placeholder="e.g., Mahindra" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Model</label>
+          <input type="text" id="equipModel" placeholder="e.g., 575 DI" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Registration Number *</label>
+        <input type="text" id="equipRegNo" required placeholder="e.g., KA-01-AB-1234" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;text-transform:uppercase;">
+        <small style="color:var(--text-muted);font-size:0.75rem;">Tractor/Vehicle registration number (like Rapido)</small>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Description</label>
+        <textarea id="equipDesc" placeholder="Describe equipment features..." rows="2" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;resize:vertical;"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">District *</label>
+          <select id="equipDistrict" required style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;background:white;">
+            <option value="">Select</option>
+            <option value="Belgaum">Belgaum</option>
+            <option value="Dharwad">Dharwad</option>
+            <option value="Hubli">Hubli</option>
+            <option value="Gadag">Gadag</option>
+            <option value="Mysore">Mysore</option>
+            <option value="Tumkur">Tumkur</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">HP (Engine Power)</label>
+          <input type="number" id="equipHP" placeholder="45" min="10" max="500" style="width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:6px;">Upload Photos (max 6)</label>
+        <input type="file" id="equipImages" accept="image/*" multiple style="width:100%;padding:8px;border:1.5px dashed var(--border);border-radius:8px;font-size:0.85rem;">
+      </div>
+      <button type="submit" style="width:100%;padding:12px;background:var(--green-mid);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;"><i class="bi bi-plus-lg"></i>Add Equipment</button>
+    </form>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM MODAL -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal-box" style="text-align:center;max-width:360px;">
+    <i class="bi bi-box-arrow-right" style="font-size:2.5rem;color:var(--green-mid);display:block;margin-bottom:14px;"></i>
+    <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:8px;">Sign Out?</h5>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px;">You'll need to log in again to access your bookings.</p>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeModal('logoutModal')" style="flex:1;padding:11px;border:1.5px solid var(--border);border-radius:8px;background:white;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">Stay</button>
+      <button onclick="doLogout()" style="flex:1;padding:11px;border:none;border-radius:8px;background:#ef4444;color:white;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
 <script>
-// Booking requests data
-let bookingRequests = [
-  {id:'KY-2025-3847',equipment:'Mahindra Tractor 45HP',emoji:'🚜',farmer:'Ramesh Patil',phone:'9876543210',district:'Belgaum',startDate:'2025-05-15',endDate:'2025-05-17',days:3,amount:3600,status:'pending',new:true},
-  {id:'KY-2025-3846',equipment:'Rotary Tiller',emoji:'⚙️',farmer:'Lakshmi Devi',phone:'9876543211',district:'Dharwad',startDate:'2025-05-18',endDate:'2025-05-20',days:3,amount:1950,status:'pending',new:false},
-  {id:'KY-2025-3845',equipment:'Power Sprayer 16L',emoji:'💨',farmer:'Sunita Rani',phone:'9876543212',district:'Hubli',startDate:'2025-05-10',endDate:'2025-05-11',days:2,amount:700,status:'confirmed',new:false},
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DATA
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const BOOKINGS = [
+  { id:'KY-2024-00842', equip:'Mahindra Tractor 45HP', emoji:'🚜', owner:'Vijay Shinde', start:'2024-04-18', end:'2024-04-20', days:3, amount:'₹3,780', status:'active', paid:'UPI' },
+  { id:'KY-2024-00838', equip:'Drip Irrigation Kit',   emoji:'💧', owner:'Suresh Patil',  start:'2024-04-15', end:'2024-04-22', days:8, amount:'₹3,360', status:'active', paid:'Card' },
+  { id:'KY-2024-00851', equip:'Rotary Tiller',          emoji:'⚙️', owner:'Anand Kulkarni',start:'2024-04-25', end:'2024-04-27', days:3, amount:'₹2,048', status:'pending', paid:'Pending' },
+  { id:'KY-2024-00820', equip:'John Deere 5050D',       emoji:'🚛', owner:'Ravi Hegde',   start:'2024-04-05', end:'2024-04-08', days:4, amount:'₹9,240', status:'completed', paid:'UPI' },
+  { id:'KY-2024-00799', equip:'Power Sprayer 16L',      emoji:'💨', owner:'Mohan Desai',  start:'2024-03-20', end:'2024-03-21', days:2, amount:'₹735',   status:'cancelled', paid:'Refunded' },
 ];
 
-// Initialize
+const NOTIFICATIONS = [
+  { icon:'🔔', title:'Booking Confirmed',  text:'Your Mahindra Tractor booking is confirmed.',  time:'2 min ago',  unread:true },
+  { icon:'💬', title:'Message from Vijay', text:'Ready for delivery at 8am tomorrow.',           time:'1 hr ago',   unread:true },
+  { icon:'⭐', title:'Review Reminder',    text:'How was the John Deere tractor? Rate it now.',  time:'2 days ago', unread:false },
+  { icon:'🎉', title:'Coupon Available',   text:'Use KISAN10 for 10% off your next booking.',   time:'3 days ago', unread:false },
+];
+
+const WEATHER_DATA = [
+  { day:'TODAY', icon:'⛅', temp:'28°C', rain:'10%' },
+  { day:'TUE',   icon:'☀️', temp:'31°C', rain:'5%'  },
+  { day:'WED',   icon:'🌦', temp:'26°C', rain:'60%' },
+  { day:'THU',   icon:'🌧', temp:'24°C', rain:'80%' },
+  { day:'FRI',   icon:'☀️', temp:'29°C', rain:'8%'  },
+];
+
+const RECOMMENDED = [
+  { name:'Wheat Harvester', emoji:'🌾', loc:'Belgaum', dist:'4.2', price:'₹2,800', available:true },
+  { name:'Boom Sprayer',    emoji:'💨', loc:'Dharwad', dist:'8.1', price:'₹600',   available:true },
+  { name:'Seed Drill',      emoji:'🌱', loc:'Gadag',   dist:'11',  price:'₹550',   available:true },
+];
+
+let currentCancelId = null;
+let reviewRating = 0;
+let reviewEquipId = null;
+let currentBookings = [...BOOKINGS];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 window.onload = function() {
-  renderRequests();
-  initSocketIO();
-};
-
-function scrollToRequests() {
-  document.getElementById('requestsSection').scrollIntoView({behavior:'smooth'});
-  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
-  document.querySelector('.sidebar-link[href="#requests"]').classList.add('active');
-}
-
-function toggleSidebar() {
-  document.getElementById('dashSidebar').classList.toggle('open');
-}
-
-function getStatusBadge(status) {
-  const map = {pending:'badge-pending',confirmed:'badge-confirmed',ongoing:'badge-ongoing',completed:'badge-completed'};
-  return `<span class="badge-status ${map[status]}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>`;
-}
-
-function renderRequests() {
-  const container = document.getElementById('requestsContainer');
-  const pending = bookingRequests.filter(r => r.status === 'pending');
-  document.getElementById('pendingCount').textContent = pending.length;
-  document.getElementById('pendingRequests').textContent = pending.length;
-
-  if (pending.length === 0) {
-    container.innerHTML = `
-      <div style="text-align:center;padding:40px;color:var(--text-muted);">
-        <i class="bi bi-inbox" style="font-size:3rem;margin-bottom:12px;opacity:0.5;"></i>
-        <p>No pending booking requests</p>
-      </div>
-    `;
+  // Auth guard
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || 'null');
+  if (!user) {
+    showToast('Please login to access dashboard.', 'warning');
+    setTimeout(() => window.location.href = 'login.html', 1500);
     return;
   }
 
-  container.innerHTML = pending.map(r => `
-    <div class="request-card ${r.new ? 'new-request' : ''}">
-      <div class="req-emoji">${r.emoji}</div>
-      <div class="req-info">
-        <h6>${r.equipment}</h6>
-        <div class="req-meta">
-          <span><i class="bi bi-person"></i> ${r.farmer}</span>
-          <span><i class="bi bi-geo-alt"></i> ${r.district}</span>
-          <span><i class="bi bi-calendar"></i> ${r.startDate} → ${r.endDate} (${r.days} days)</span>
+  // Populate user info
+  const name = user.name || 'Ramesh Shinde';
+  const email = user.email || 'ramesh@email.com';
+  document.getElementById('sidebarName').textContent = name;
+  document.getElementById('sidebarEmail').textContent = email;
+  document.getElementById('sidebarAvatar').textContent = user.avatar || name.split(' ').map(n=>n[0]).join('').toUpperCase();
+  document.getElementById('roleBadge').textContent = user.role==='owner' ? '🔧 Owner Account' : '🌾 Farmer Account';
+
+  // Show Add Equipment link for owners
+  if (user.role === 'owner') {
+    const addEquipLink = document.getElementById('addEquipLink');
+    if (addEquipLink) addEquipLink.style.display = 'flex';
+  }
+
+  // Greeting based on time
+  const h = new Date().getHours();
+  const greet = h<12 ? 'Good Morning' : h<17 ? 'Good Afternoon' : 'Good Evening';
+  const firstName = name.split(' ')[0];
+  document.getElementById('greetingMsg').textContent = `${greet}, ${firstName} 👋`;
+  document.getElementById('bannerTitle').textContent = `Ready for the harvest season? 🌾`;
+
+  // Load local bookings (from payment flow) + demo bookings
+  const localBookings = JSON.parse(localStorage.getItem('ky_bookings') || '[]');
+  localBookings.forEach(b => {
+    if (!currentBookings.find(x => x.id===b.id)) {
+      currentBookings.unshift({ id:b.id, equip:b.equipment, emoji:'🚜', owner:b.owner, start:b.start, end:b.end, days:1, amount:b.total, status:b.status, paid:b.paymentMethod });
+    }
+  });
+
+  renderBookings(currentBookings);
+  renderNotifications();
+  renderWeather();
+  renderRecommended();
+  updateStats();
+  showToast(`Welcome back, ${firstName}! 🌾`, 'success', 3000);
+
+  // Close panels on outside click
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#notifPanel') && !e.target.closest('#notifBtnTop') && !e.target.closest('.sidebar-link')) {
+      document.getElementById('notifPanel').classList.remove('open');
+    }
+  });
+
+  // Set My Bookings as red when page loads
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active', 'bookings-active'));
+  const bookingsLink = document.querySelector('.sidebar-link.bookings-active');
+  if (bookingsLink) bookingsLink.classList.add('bookings-active');
+
+  // Scroll detection for My Bookings tab
+  const bookingsSection = document.getElementById('bookings');
+  if (bookingsSection) {
+    window.addEventListener('scroll', () => {
+      const rect = bookingsSection.getBoundingClientRect();
+      const bookingsActiveLink = document.querySelector('.sidebar-link.bookings-active');
+      if (rect.top <= 150 && rect.bottom >= 150) {
+        if (bookingsActiveLink) bookingsActiveLink.classList.add('bookings-active');
+      }
+    });
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// RENDER BOOKINGS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderBookings(list) {
+  const tbody = document.getElementById('bookingTableBody');
+  const noMsg = document.getElementById('noBookingsMsg');
+  if (!list.length) { tbody.innerHTML=''; noMsg.style.display='block'; return; }
+  noMsg.style.display='none';
+  tbody.innerHTML = list.map(b => `
+    <tr data-id="${b.id}" data-status="${b.status}">
+      <td>
+        <div class="equip-cell">
+          <div class="equip-thumb">${b.emoji}</div>
+          <div><strong>${b.equip}</strong><span>Owner: ${b.owner}</span></div>
         </div>
+      </td>
+      <td>${b.start} – ${b.end}</td>
+      <td>${b.days} days</td>
+      <td><strong>${b.amount}</strong></td>
+      <td>${statusBadge(b.status)}</td>
+      <td>${actionButtons(b)}</td>
+    </tr>
+  `).join('');
+}
+
+function statusBadge(s) {
+  const map = {
+    active:    `<span class="status status-active"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i>Active</span>`,
+    pending:   `<span class="status status-pending"><i class="bi bi-clock" style="font-size:0.65rem;"></i>Pending</span>`,
+    completed: `<span class="status status-completed"><i class="bi bi-check-circle" style="font-size:0.65rem;"></i>Completed</span>`,
+    cancelled: `<span class="status status-cancelled"><i class="bi bi-x-circle" style="font-size:0.65rem;"></i>Cancelled</span>`,
+  };
+  return map[s] || `<span class="status">${s}</span>`;
+}
+
+function actionButtons(b) {
+  let btns = `<button class="btn-action" title="View Details" onclick="showBookingDetail('${b.id}')"><i class="bi bi-eye" style="color:var(--green-mid);"></i></button>`;
+  if (b.status==='active'||b.status==='pending') {
+    btns += `<button class="btn-action" title="Contact Owner" onclick="contactOwner('${b.owner}')"><i class="bi bi-chat-dots" style="color:#3b82f6;"></i></button>`;
+    btns += `<button class="btn-action" title="Cancel" onclick="askCancel('${b.id}','${b.equip}')"><i class="bi bi-x-circle" style="color:#ef4444;"></i></button>`;
+  }
+  if (b.status==='completed') {
+    btns += `<button class="btn-action" title="Write Review" onclick="openReview('${b.id}','${b.equip}')"><i class="bi bi-star" style="color:var(--amber);"></i></button>`;
+    btns += `<button class="btn-action" title="Re-book" onclick="window.location.href='equipment-detail.html'"><i class="bi bi-arrow-clockwise" style="color:var(--green-mid);"></i></button>`;
+  }
+  if (b.status==='cancelled') {
+    btns += `<button class="btn-action" title="Re-book" onclick="window.location.href='equipment-detail.html'"><i class="bi bi-arrow-clockwise" style="color:var(--green-mid);"></i></button>`;
+  }
+  return btns;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FILTER & SEARCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function filterBookings(status) {
+  document.getElementById('statusFilter').value = status;
+  const q = document.getElementById('bookingSearch').value.toLowerCase();
+  let list = status==='all' ? currentBookings : currentBookings.filter(b=>b.status===status);
+  if (q) list = list.filter(b=>b.equip.toLowerCase().includes(q)||b.owner.toLowerCase().includes(q));
+  renderBookings(list);
+}
+
+function searchBookings() {
+  const status = document.getElementById('statusFilter').value;
+  filterBookings(status);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BOOKING DETAIL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showBookingDetail(id) {
+  const b = currentBookings.find(x=>x.id===id);
+  if (!b) return;
+
+  // Generate Amazon-style tracking timeline based on status
+  const timelineSteps = getTrackingTimeline(b.status);
+
+  document.getElementById('bookDetailContent').innerHTML = `
+    <div style="background:#f9fafb;border-radius:10px;padding:16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span style="color:var(--text-muted);">Booking ID</span><strong>#${b.id}</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span style="color:var(--text-muted);">Equipment</span><span>${b.equip}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span style="color:var(--text-muted);">Dates</span><span>${b.start} → ${b.end}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span style="color:var(--text-muted);">Owner</span><span>${b.owner}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span style="color:var(--text-muted);">Payment</span><span>${b.paid}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span style="color:var(--text-muted);">Status</span><span>${statusBadge(b.status)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;"><strong>Total Amount</strong><strong style="color:var(--green-mid);">${b.amount}</strong></div>
+    </div>
+
+    <!-- Amazon-style Tracking Timeline -->
+    <div style="margin-top:16px;">
+      <h6 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:16px;font-size:1rem;">
+        <i class="bi bi-truck me-2" style="color:var(--green-mid);"></i>Delivery Tracking
+      </h6>
+      <div class="tracking-timeline" style="position:relative;padding-left:32px;">
+        ${timelineSteps.map((step, idx) => `
+          <div class="timeline-step" style="position:relative;padding-bottom:20px;${step.done ? '' : 'opacity:0.5;'}">
+            ${idx < timelineSteps.length - 1 ? `<div class="timeline-line" style="position:absolute;left:11px;top:24px;bottom:0;width:2px;background:${step.done ? step.color : '#e5e7eb'};"></div>` : ''}
+            <div style="position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:${step.active ? step.color : step.done ? step.color : '#e5e7eb'};display:flex;align-items:center;justify-content:center;font-size:12px;color:${step.done || step.active ? 'white' : '#9ca3af'};">
+              ${step.done ? '✓' : step.active ? step.icon : idx + 1}
+            </div>
+            <div style="margin-left:8px;">
+              <div style="font-size:0.9rem;font-weight:${step.active ? '700' : '500'};color:${step.active ? step.color : 'var(--text-dark)'};">${step.label}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);">${step.desc}</div>
+              ${step.time ? `<div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;"><i class="bi bi-clock me-1"></i>${step.time}</div>` : ''}
+            </div>
+          </div>
+        `).join('')}
       </div>
-      <div class="req-price">₹${r.amount}</div>
-      <div class="req-actions">
-        <button class="btn-action btn-accept" onclick="acceptRequest('${r.id}')"><i class="bi bi-check-lg"></i> Accept</button>
-        <button class="btn-action btn-decline" onclick="declineRequest('${r.id}')"><i class="bi bi-x-lg"></i> Decline</button>
+    </div>
+  `;
+  document.getElementById('bookDetailModal').classList.add('show');
+}
+
+function getTrackingTimeline(status) {
+  const steps = [
+    { step: 1, label: 'Booking Placed', icon: '📋', color: '#f59e0b', desc: 'Your booking request has been sent.', time: 'Just now', done: true, active: status === 'pending' },
+    { step: 2, label: 'Payment Confirmed', icon: '💳', color: '#3b82f6', desc: 'Payment verified successfully.', time: null, done: true, active: false },
+    { step: 3, label: 'Owner Confirmed', icon: '✅', color: '#10b981', desc: 'Equipment has been confirmed by owner.', time: null, done: status === 'confirmed' || status === 'active' || status === 'completed', active: status === 'confirmed' },
+    { step: 4, label: 'Equipment Dispatched', icon: '🚛', color: '#8b5cf6', desc: 'Equipment is on the way to your farm.', time: null, done: status === 'active' || status === 'completed', active: status === 'active' },
+    { step: 5, label: 'Delivered at Farm', icon: '🚜', color: '#059669', desc: 'Equipment has arrived at your location.', time: null, done: status === 'completed', active: false },
+    { step: 6, label: 'Rental Completed', icon: '🎉', color: '#2d6a4f', desc: 'Rental period ended. Please return equipment.', time: null, done: status === 'completed', active: false },
+  ];
+
+  return steps;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CANCEL BOOKING
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function askCancel(id, name) {
+  currentCancelId = id;
+  document.getElementById('cancelEquipName').textContent = name;
+  document.getElementById('cancelModal').classList.add('show');
+}
+
+function doCancelBooking() {
+  const idx = currentBookings.findIndex(b=>b.id===currentCancelId);
+  if (idx>-1) {
+    currentBookings[idx].status = 'cancelled';
+    renderBookings(currentBookings);
+    updateStats();
+    showToast('Booking cancelled. Refund will be processed in 3-5 business days.', 'info', 5000);
+  }
+  closeModal('cancelModal');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ADD EQUIPMENT (for owners)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showAddEquipmentModal() {
+  document.getElementById('addEquipModal').classList.add('show');
+}
+
+async function submitAddEquipment(e) {
+  e.preventDefault();
+
+  const user = Auth.getUser();
+  if (!user || user.role !== 'owner') {
+    showToast('Only owners can add equipment.', 'error');
+    return;
+  }
+
+  const token = localStorage.getItem('ky_token') || sessionStorage.getItem('ky_token');
+  if (!token) {
+    showToast('Please login to add equipment.', 'error');
+    return;
+  }
+
+  const data = {
+    category_id: document.getElementById('equipCategory').value,
+    name: document.getElementById('equipName').value,
+    price_per_day: document.getElementById('equipPrice').value,
+    district: document.getElementById('equipDistrict').value,
+    registration_number: document.getElementById('equipRegNo').value.toUpperCase(),
+    brand: document.getElementById('equipBrand').value,
+    model: document.getElementById('equipModel').value,
+    description: document.getElementById('equipDesc').value,
+    engine_power_hp: document.getElementById('equipHP').value || null,
+  };
+
+  try {
+    const res = await fetch('http://localhost:5000/api/equipment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+
+    if (result.success) {
+      // Upload images if any
+      const imgInput = document.getElementById('equipImages');
+      if (imgInput.files.length > 0) {
+        const formData = new FormData();
+        formData.append('equipment_id', result.data.equipment_id);
+        for (let f of imgInput.files) formData.append('images', f);
+        await fetch('http://localhost:5000/api/upload/equipment-images', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+      }
+
+      showToast('Equipment added successfully!', 'success');
+      closeModal('addEquipModal');
+      document.getElementById('addEquipForm').reset();
+    } else {
+      showToast(result.message || 'Failed to add equipment.', 'error');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Error adding equipment.', 'error');
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// REVIEW
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openReview(id, name) {
+  reviewEquipId = id;
+  reviewRating = 0;
+  document.getElementById('reviewEquipName').textContent = name;
+  document.getElementById('reviewTextArea').value = '';
+  document.getElementById('starLabel').textContent = '';
+  document.querySelectorAll('#reviewStars span').forEach(s=>s.classList.remove('active'));
+  document.getElementById('reviewModal').classList.add('show');
+}
+
+function setReviewStar(n) {
+  reviewRating = n;
+  const labels = ['','Poor 😕','Fair 😐','Good 🙂','Very Good 😊','Excellent 🤩'];
+  document.getElementById('starLabel').textContent = labels[n];
+  document.querySelectorAll('#reviewStars span').forEach((s,i)=>s.classList.toggle('active',i<n));
+}
+
+function submitReview() {
+  if (!reviewRating) { showToast('Please select a rating.','warning'); return; }
+  const text = document.getElementById('reviewTextArea').value.trim();
+  if (!text) { showToast('Please write your review.','warning'); return; }
+  showToast('Review submitted! Thank you 🙏','success');
+  closeModal('reviewModal');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// NOTIFICATIONS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderNotifications() {
+  document.getElementById('notifList').innerHTML = NOTIFICATIONS.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}">
+      <div class="notif-icon" style="background:${n.unread?'rgba(82,183,136,0.1)':'#f3f4f6'};">${n.icon}</div>
+      <div class="notif-text"><strong>${n.title}</strong><span>${n.text}</span><br><span style="font-size:0.72rem;color:#9ca3af;">${n.time}</span></div>
+      ${n.unread?`<div style="width:8px;height:8px;border-radius:50%;background:var(--green-mid);flex-shrink:0;margin-top:4px;"></div>`:''}
+    </div>
+  `).join('');
+}
+
+function openNotifPanel() {
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+
+function markAllRead() {
+  NOTIFICATIONS.forEach(n=>n.unread=false);
+  renderNotifications();
+  document.getElementById('notifBtnTop').querySelector('.notif-dot').style.display='none';
+  showToast('All notifications marked as read.','info',2000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// WEATHER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderWeather() {
+  const strip = document.getElementById('forecastStrip');
+  strip.innerHTML = WEATHER_DATA.map((d,i)=>`
+    ${i>0?'<div class="forecast-divider" style="height:70px;"></div>':''}
+    <div class="forecast-day">
+      <div class="day-name">${d.day}</div>
+      <div class="icon">${d.icon}</div>
+      <div class="temp">${d.temp}</div>
+      <div class="rain">🌧 ${d.rain}</div>
+    </div>
+  `).join('');
+  // Smart farming tip
+  const highRainDays = WEATHER_DATA.filter(d=>parseInt(d.rain)>50).map(d=>d.day);
+  const tip = highRainDays.length
+    ? `High rain on ${highRainDays.join(' & ')} — plan your tillage on ${WEATHER_DATA.find(d=>parseInt(d.rain)<20)?.day||'clear days'}!`
+    : 'Great weather week! Ideal for ploughing and sowing.';
+  document.getElementById('weatherTip').innerHTML = `<i class="bi bi-lightbulb me-1"></i><strong>Tip:</strong> ${tip}`;
+}
+
+function showWeatherDetail() {
+  showToast('Live weather: 28°C, Partly Cloudy, Humidity 65%, Wind 12km/h NW', 'info', 5000);
+  // Simulate refresh
+  document.getElementById('weatherUpdate').textContent = 'Updated just now';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// RECOMMENDED
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderRecommended() {
+  const bgs = ['linear-gradient(135deg,#e8f5ee,#c8e6c9)','linear-gradient(135deg,#fff8e1,#fff3cd)','linear-gradient(135deg,#e3f2fd,#bbdefb)'];
+  document.getElementById('recommendedGrid').innerHTML = RECOMMENDED.map((r,i)=>`
+    <div class="col-sm-6 col-lg-4">
+      <div style="background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:all 0.25s;" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(26,58,42,0.1)'" onmouseout="this.style.transform='';this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'">
+        <div style="height:130px;${bgs[i]};display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;background:${bgs[i]}">
+          ${r.emoji}
+          <span style="position:absolute;top:8px;right:8px;background:var(--green-light);color:white;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:100px;">${r.available?'Available':'Booked'}</span>
+        </div>
+        <div style="padding:14px;">
+          <strong style="font-size:0.95rem;font-family:'Playfair Display',serif;color:var(--green-dark);">${r.name}</strong>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin:4px 0 10px;"><i class="bi bi-geo-alt me-1"></i>${r.loc} • ${r.dist} km away</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:1.1rem;font-weight:700;color:var(--green-mid);">${r.price}<span style="font-size:0.75rem;font-weight:400;color:var(--text-muted);">/day</span></span>
+            <a href="equipment-detail.html" style="background:var(--green-mid);color:white;padding:7px 14px;border-radius:7px;font-size:0.82rem;font-weight:600;text-decoration:none;">Rent</a>
+          </div>
+        </div>
       </div>
     </div>
   `).join('');
 }
 
-function acceptRequest(id) {
-  const req = bookingRequests.find(r => r.id === id);
-  if (req) {
-    req.status = 'confirmed';
-    req.new = false;
-    renderRequests();
-    showToast(`Booking ${id} accepted! Farmer has been notified.`,'success');
-  }
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function updateStats() {
+  const active = currentBookings.filter(b=>b.status==='active').length;
+  document.getElementById('activeRentals').textContent = active;
+  document.getElementById('totalBookings').textContent = currentBookings.length;
+  document.getElementById('activeBookingCount').textContent = active + currentBookings.filter(b=>b.status==='pending').length;
 }
 
-function declineRequest(id) {
-  const req = bookingRequests.find(r => r.id === id);
-  if (req) {
-    bookingRequests = bookingRequests.filter(r => r.id !== id);
-    renderRequests();
-    showToast(`Booking ${id} declined`,'info');
-  }
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MISC
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function scrollToBookings() { document.getElementById('bookings').scrollIntoView({behavior:'smooth'}); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function contactOwner(name) { showToast(`Opening chat with ${name}...`,'info',2000); }
+function contactOwnerFromDetail() { closeModal('bookDetailModal'); showToast('Opening chat with owner...','info',2000); }
+function showWishlist() { showToast('Wishlist: 5 saved items. 3 are available now!','info',3000); }
+function showProfile() { window.location.href = 'profile.html'; }
+function showSettings() { window.location.href = 'settings.html'; }
+function showRentalHistory() { filterBookings('completed'); scrollToBookings(); showToast('Showing completed rentals.','info',2000); }
+function confirmLogout() { document.getElementById('logoutModal').classList.add('show'); }
+function doLogout() {
+  localStorage.removeItem('ky_user'); localStorage.removeItem('ky_token');
+  sessionStorage.removeItem('ky_user'); sessionStorage.removeItem('ky_token');
+  showToast('Signed out successfully.','info',2000);
+  setTimeout(() => window.location.href='login.html', 1200);
 }
 
-// Real-time: Socket.IO for instant booking notifications
-function initSocketIO() {
-  try {
-    const socket = io('http://localhost:5000', {transports: ['polling']});
-
-    socket.on('connect', () => {
-      console.log('[Owner] Connected to real-time server');
-      // Join owner's room
-      const user = JSON.parse(localStorage.getItem('ky_user') || '{}');
-      if (user.id) {
-        socket.emit('join_owner_room', {owner_id: user.id});
-      }
-    });
-
-    // Listen for new booking requests
-    socket.on('new_booking_request', (data) => {
-      console.log('[Owner] New booking request received:', data);
-      // Add to requests
-      bookingRequests.unshift({
-        id: data.booking_number || 'KY-2025-XXXX',
-        equipment: data.equipment_name || 'Equipment',
-        emoji: data.emoji || '🚜',
-        farmer: data.farmer_name || 'Farmer',
-        phone: data.farmer_phone || '',
-        district: data.district || 'Karnataka',
-        startDate: data.start_date || '',
-        endDate: data.end_date || '',
-        days: parseInt(data.days || 1),
-        amount: parseFloat(data.amount || 0),
-        status: 'pending',
-        new: true
-      });
-      renderRequests();
-      showToast('New booking request received!','success');
-      // Update badge
-      document.querySelector('.notif-btn').classList.add('has-notif');
-    });
-
-    socket.on('disconnect', () => {
-      console.log('[Owner] Disconnected from server');
-    });
-  } catch (e) {
-    console.log('Socket.IO not available, using polling fallback');
-    // Fallback: poll for new requests every 30 seconds
-    setInterval(pollForNewRequests, 30000);
-  }
-}
-
-async function pollForNewRequests() {
-  try {
-    const token = localStorage.getItem('ky_token') || sessionStorage.getItem('ky_token');
-    if (!token) return;
-
-    const res = await fetch('http://localhost:5000/api/bookings/owner-requests', {
-      headers: {'Authorization': `Bearer ${token}`}
-    });
-    const data = await res.json();
-    if (data.success && data.data) {
-      // Check for new requests
-      data.data.forEach(req => {
-        if (!bookingRequests.find(r => r.id === req.booking_number)) {
-          bookingRequests.unshift({
-            ...req,
-            status: 'pending',
-            new: true
-          });
-        }
-      });
-      renderRequests();
-    }
-  } catch (e) {
-    // Ignore polling errors
-  }
-}
-
-function showToast(msg,type='success') {
+function showToast(msg, type='success', duration=4000) {
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
   const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
   const c=document.getElementById('toastContainer');
   const t=document.createElement('div');
   t.className=`toast-item ${type}`;
-  t.style.borderColor=colors[type];
-  t.innerHTML=`<i class="bi ${type==='success'?'bi-check-circle-fill':type==='error'?'bi-x-circle-fill':'bi-info-circle-fill'}" style="color:${colors[type]};font-size:1rem;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
   c.appendChild(t);
-  setTimeout(()=>t.remove(),4000);
+  setTimeout(()=>t.remove(),duration);
 }
 
-renderRequests();
+// Sidebar link active state
+document.querySelectorAll('.sidebar-link').forEach(link => {
+  link.addEventListener('click', function() {
+    document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
 </script>
 </body>
 </html>

@@ -3,276 +3,951 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Equipment Management — KisanYantra Admin</title>
+  <title>Browse Equipment — KisanYantra</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
   <style>
-    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;--sidebar-w:280px;}
     *{margin:0;padding:0;box-sizing:border-box;}
-    body{font-family:'DM Sans',sans-serif;background:#f8f9fa;color:var(--text-dark);}
-    .sidebar{background:var(--green-dark);min-height:100vh;position:fixed;width:260px;padding-top:20px;}
-    .sidebar-brand{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber)!important;padding:0 24px 30px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:20px;}
-    .sidebar-brand span{color:var(--green-light);}
-    .nav-item{padding:0 12px;margin-bottom:4px;}
-    .nav-link{color:rgba(255,255,255,0.7)!important;padding:12px 16px;border-radius:8px;font-weight:500;font-size:0.9rem;display:flex;align-items:center;gap:12px;transition:all 0.2s;}
-    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,0.1);color:white!important;}
-    .nav-link i{font-size:1.1rem;}
-    .main-content{margin-left:260px;padding:24px 32px;}
-    .page-header{background:white;border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
-    .stat-card{background:white;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border-left:4px solid var(--green-mid);}
-    .table-card{background:white;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);overflow:hidden;}
-    .table-card .card-header{padding:16px 24px;border-bottom:1px solid var(--border);background:none;}
-    .table-card .card-body{padding:0;}
-    .equip-img{width:70px;height:60px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;}
-    .badge-category{font-size:0.72rem;padding:4px 10px;border-radius:100px;font-weight:600;background:#e0f2fe;color:#0284c7;}
-    .badge-verified{background:#d1fae5;color:#059669;}
-    .badge-pending{background:#fef3c7;color:#d97706;}
-    .badge-active{background:#dbeafe;color:#2563eb;}
-    .badge-inactive{background:#f3f4f6;color:#6b7280;}
-    .btn-action{padding:6px 12px;font-size:0.8rem;border-radius:6px;border:none;cursor:pointer;}
-    .btn-verify{background:var(--green-mid);color:white;}
-    .btn-delete{background:#ef4444;color:white;}
-    .search-box{border:1.5px solid var(--border);border-radius:8px;padding:10px 16px;font-size:0.9rem;width:280px;}
-    .search-box:focus{outline:none;border-color:var(--green-mid);}
-    .filter-select{border:1.5px solid var(--border);border-radius:8px;padding:10px 16px;font-size:0.9rem;min-width:150px;}
-    .pagination-btn{padding:8px 14px;border:1px solid var(--border);background:white;border-radius:6px;cursor:pointer;margin:0 2px;}
-    .pagination-btn.active{background:var(--green-mid);color:white;border-color:var(--green-mid);}
-    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
-    .toast-item{background:white;border-radius:12px;padding:14px 20px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;min-width:300px;animation:slideIn 0.3s ease;}
+    body{font-family:'DM Sans',sans-serif;background:#f4f6f4;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:14px 0;position:sticky;top:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,0.25);}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .nav-link{color:rgba(255,255,255,0.82)!important;font-weight:500;font-size:0.9rem;transition:color 0.2s;}
+    .nav-link:hover{color:var(--amber)!important;}
+    .btn-nav{background:var(--amber);color:var(--green-dark)!important;font-weight:700;font-size:0.88rem;padding:7px 18px;border-radius:7px;text-decoration:none;transition:background 0.2s;}
+    .btn-nav:hover{background:var(--amber-light);}
+    .page-header{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);padding:44px 0 36px;position:relative;overflow:hidden;}
+    .page-header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:40px;background:#f4f6f4;clip-path:ellipse(55% 100% at 50% 100%);}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--white);margin-bottom:6px;}
+    .page-header p{color:rgba(255,255,255,0.7);font-size:0.95rem;}
+    .breadcrumb-item a{color:var(--amber);text-decoration:none;font-size:0.85rem;}
+    .breadcrumb-item.active{color:rgba(255,255,255,0.6);font-size:0.85rem;}
+    .search-strip{background:var(--white);border-bottom:1px solid var(--border);padding:14px 0;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+    .search-bar{display:flex;gap:10px;align-items:center;background:#f3f4f6;border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;flex:1;max-width:520px;transition:border-color 0.2s;}
+    .search-bar:focus-within{border-color:var(--green-mid);}
+    .search-bar input{border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.93rem;flex:1;color:var(--text-dark);}
+    .search-bar input::placeholder{color:#aaa;}
+    .btn-search{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:9px 20px;font-weight:600;font-size:0.88rem;cursor:pointer;transition:background 0.2s;white-space:nowrap;}
+    .btn-search:hover{background:var(--green-dark);}
+    .sort-select{border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--text-dark);background:var(--white);cursor:pointer;outline:none;transition:border-color 0.2s;}
+    .sort-select:focus{border-color:var(--green-mid);}
+    .main-layout{display:flex;gap:0;min-height:calc(100vh - 200px);}
+    .sidebar{width:var(--sidebar-w);background:var(--white);border-right:1px solid var(--border);padding:24px 20px;flex-shrink:0;}
+    .sidebar-section{margin-bottom:26px;}
+    .sidebar-title{font-size:0.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:14px;}
+    .filter-option{display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;}
+    .filter-option input[type="checkbox"]{width:16px;height:16px;accent-color:var(--green-mid);cursor:pointer;}
+    .filter-option label{font-size:0.88rem;color:var(--text-dark);cursor:pointer;flex:1;}
+    .filter-option .count{font-size:0.78rem;color:var(--text-muted);background:#f3f4f6;padding:2px 7px;border-radius:100px;}
+    .price-range{margin-top:10px;}
+    .price-range input[type="range"]{width:100%;accent-color:var(--green-mid);}
+    .price-labels{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-top:6px;}
+    .distance-btns{display:flex;flex-wrap:wrap;gap:8px;}
+    .dist-btn{padding:6px 14px;border:1.5px solid var(--border);border-radius:100px;font-size:0.82rem;font-weight:500;cursor:pointer;background:var(--white);color:var(--text-muted);transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .dist-btn.active,.dist-btn:hover{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .btn-apply{width:100%;padding:10px;background:var(--green-mid);color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;transition:background 0.2s;margin-top:6px;}
+    .btn-apply:hover{background:var(--green-dark);}
+    .btn-clear{width:100%;padding:8px;background:transparent;color:var(--text-muted);border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;margin-top:6px;}
+    .btn-clear:hover{border-color:var(--green-light);color:var(--green-mid);}
+    .content-area{flex:1;padding:24px 28px;}
+    .results-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+    .results-count{font-size:0.9rem;color:var(--text-muted);}
+    .results-count strong{color:var(--text-dark);}
+    .view-toggle{display:flex;gap:6px;}
+    .view-btn{width:34px;height:34px;border:1.5px solid var(--border);border-radius:7px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.95rem;color:var(--text-muted);transition:all 0.2s;}
+    .view-btn.active,.view-btn:hover{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .equip-card{background:var(--white);border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:1px solid var(--border);transition:all 0.3s;height:100%;}
+    .equip-card:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(26,58,42,0.13);border-color:var(--green-light);}
+    .equip-img{height:175px;background:linear-gradient(135deg,#e8f5ee,#d4edda);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+    .equip-img .equip-emoji{font-size:4.5rem;opacity:0.65;}
+    .equip-img .tag{position:absolute;top:10px;right:10px;font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:0.5px;}
+    .tag-available{background:var(--green-light);color:white;}
+    .tag-booked{background:#ef4444;color:white;}
+    .tag-maintenance{background:#f59e0b;color:white;}
+    .wishlist-btn{position:absolute;top:10px;left:10px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.95rem;color:#aaa;transition:all 0.2s;}
+    .wishlist-btn:hover,.wishlist-btn.active{color:#ef4444;}
+    .equip-body{padding:18px 18px 20px;}
+    .equip-body h5{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--green-dark);margin-bottom:4px;line-height:1.3;}
+    .equip-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+    .meta-tag{display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--text-muted);background:#f3f4f6;padding:3px 9px;border-radius:100px;}
+    .equip-price{font-size:1.25rem;font-weight:700;color:var(--green-mid);}
+    .equip-price span{font-size:0.78rem;font-weight:400;color:var(--text-muted);}
+    .rating{display:flex;align-items:center;gap:5px;font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;}
+    .rating .stars{color:var(--amber);}
+    .btn-rent{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:9px 16px;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+    .btn-rent:hover{background:var(--green-dark);color:white;}
+    .btn-details{background:transparent;color:var(--green-mid);border:1.5px solid var(--green-mid);border-radius:8px;padding:8px 14px;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+    .btn-details:hover{background:rgba(45,106,79,0.08);color:var(--green-mid);}
+    .list-card{background:var(--white);border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.05);display:flex;gap:0;overflow:hidden;transition:all 0.25s;margin-bottom:14px;}
+    .list-card:hover{box-shadow:0 6px 24px rgba(26,58,42,0.1);border-color:var(--green-light);}
+    .list-img{width:180px;flex-shrink:0;background:linear-gradient(135deg,#e8f5ee,#d4edda);display:flex;align-items:center;justify-content:center;font-size:4rem;opacity:0.7;}
+    .list-body{flex:1;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;}
+    .list-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    .pagination-wrap{display:flex;justify-content:center;margin-top:32px;gap:6px;}
+    .pg-btn{width:38px;height:38px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);cursor:pointer;font-size:0.88rem;font-weight:600;color:var(--text-muted);display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .pg-btn.active,.pg-btn:hover{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .mobile-filter-btn{display:none;background:var(--green-mid);color:white;border:none;border-radius:8px;padding:9px 18px;font-weight:600;font-size:0.88rem;cursor:pointer;font-family:'DM Sans',sans-serif;gap:6px;align-items:center;}
+    .active-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+    .filter-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(45,106,79,0.1);color:var(--green-mid);font-size:0.8rem;font-weight:600;padding:4px 12px;border-radius:100px;border:1px solid rgba(45,106,79,0.25);}
+    .filter-tag button{background:none;border:none;cursor:pointer;color:var(--green-mid);padding:0;font-size:0.75rem;display:flex;}
+    /* COMPARE BAR */
+    .compare-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--green-dark);padding:12px 24px;z-index:1000;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+    .compare-bar.show{display:flex;}
+    .compare-items{display:flex;gap:10px;align-items:center;}
+    .compare-chip{background:rgba(255,255,255,0.1);color:white;padding:6px 14px;border-radius:100px;font-size:0.82rem;display:flex;align-items:center;gap:6px;}
+    .compare-chip button{background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.6);font-size:0.75rem;}
+    /* QUICK VIEW MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;align-items:center;justify-content:center;padding:16px;}
+    .modal-overlay.show{display:flex;}
+    .modal-box{background:white;border-radius:18px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;animation:popIn 0.3s ease;}
+    @keyframes popIn{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+    /* TOAST */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
     @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:900px){.sidebar{display:none;position:fixed;top:0;left:0;bottom:0;z-index:2000;overflow-y:auto;}.sidebar.open{display:block;}.mobile-filter-btn{display:flex;}.content-area{padding:16px;}}
+    @media(max-width:576px){.list-img{width:100px;font-size:2.5rem;}.list-body{padding:12px;}}
   </style>
 </head>
 <body>
 
 <div class="toast-container" id="toastContainer"></div>
 
-<div class="sidebar">
-  <div class="sidebar-brand">Kisan<span>Yantra</span> <span style="font-size:0.7rem;display:block;color:rgba(255,255,255,0.5);">Admin Panel</span></div>
-  <nav class="nav flex-column">
-    <div class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2"></i>Dashboard</a></div>
-    <div class="nav-item"><a class="nav-link" href="users.html"><i class="bi bi-people"></i>Users</a></div>
-    <div class="nav-item"><a class="nav-link active" href="equipment.html"><i class="bi bi-tractor"></i>Equipment</a></div>
-    <div class="nav-item"><a class="nav-link" href="orders.html"><i class="bi bi-bag"></i>Orders</a></div>
-    <div class="nav-item"><a class="nav-link" href="banners.html"><i class="bi bi-images"></i>Banners</a></div>
-    <div class="nav-item"><a class="nav-link" href="coupons.html"><i class="bi bi-tag"></i>Coupons</a></div>
-    <div class="nav-item" style="margin-top:auto;padding-top:20px;border-top:1px solid rgba(255,255,255,0.1);">
-      <a class="nav-link" href="../index.html"><i class="bi bi-box-arrow-left"></i>Logout</a>
-    </div>
-  </nav>
-</div>
-
-<div class="main-content">
-  <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <div>
-      <h4 style="font-family:'Playfair Display',serif;font-weight:700;color:var(--green-dark);margin-bottom:4px;">Equipment Management</h4>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">Verify, manage, and moderate equipment listings</p>
-    </div>
-    <div style="display:flex;gap:12px;align-items:center;">
-      <input type="text" class="search-box" placeholder="Search equipment..." id="searchInput">
-      <select class="filter-select" id="categoryFilter">
-        <option value="">All Categories</option>
-        <option value="tractor">Tractors</option>
-        <option value="harvester">Harvesters</option>
-        <option value="tiller">Tillers</option>
-        <option value="sprayer">Sprayers</option>
-        <option value="irrigation">Irrigation</option>
-      </select>
-      <select class="filter-select" id="statusFilter">
-        <option value="">All Status</option>
-        <option value="verified">Verified</option>
-        <option value="unverified">Unverified</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="row mb-4">
-    <div class="col-md-3">
-      <div class="stat-card">
-        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Total Equipment</div>
-        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">1,456</div>
-        <div style="font-size:0.8rem;color:#059669;"><i class="bi bi-arrow-up"></i> 8% this month</div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="stat-card" style="border-left-color:var(--amber);">
-        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Pending Verification</div>
-        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">47</div>
-        <div style="font-size:0.8rem;color:#f59e0b;">Needs review</div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="stat-card" style="border-left-color:var(--green-light);">
-        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Active Listings</div>
-        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">1,289</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);">89% of total</div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="stat-card" style="border-left-color:#ef4444;">
-        <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Reported Listings</div>
-        <div style="font-size:1.8rem;font-weight:700;color:var(--green-dark);margin:8px 0;">12</div>
-        <div style="font-size:0.8rem;color:#ef4444;">Requires action</div>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="border-color:rgba(255,255,255,0.3);"><i class="bi bi-list" style="color:white;font-size:1.4rem;"></i></button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" style="color:var(--amber)!important;" href="equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">My Bookings</a></li>
+      </ul>
+      <div class="d-flex gap-2 mt-2 mt-lg-0">
+        <a href="login.html" style="color:rgba(255,255,255,0.8);font-size:0.88rem;font-weight:500;padding:7px 14px;text-decoration:none;" id="navLoginBtn">Login</a>
+        <a href="login.html" class="btn-nav" id="navDashBtn">Dashboard</a>
+        <a href="#" class="btn-nav-logout" id="navLogoutBtn" onclick="doLogout(event)" style="display:none;background:none;border:none;color:rgba(255,255,255,0.7);font-size:0.88rem;padding:7px 14px;cursor:pointer;"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
       </div>
     </div>
   </div>
+</nav>
 
-  <div class="table-card">
-    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
-      <div style="font-weight:600;color:var(--text-dark);">All Equipment</div>
-      <div>
-        <span style="font-size:0.85rem;color:var(--text-muted);">Showing 1-10 of 1,456</span>
-      </div>
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <nav aria-label="breadcrumb" style="margin-bottom:12px;">
+      <ol class="breadcrumb" style="background:none;padding:0;margin:0;">
+        <li class="breadcrumb-item"><a href="../index.html">Home</a></li>
+        <li class="breadcrumb-item active">Equipment</li>
+      </ol>
+    </nav>
+    <h1>Browse Equipment</h1>
+    <p>Find and rent farm equipment near you — tractors, harvesters, tillers & more</p>
+
+    <!-- Category Tabs -->
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="dist-btn active" onclick="filterCategory('all',this)" id="catTabAll">All Equipment</button>
+      <button class="dist-btn" onclick="filterCategory('tractor',this)" id="catTabTractor">🚜 Tractors</button>
+      <button class="dist-btn" onclick="filterCategory('harvester',this)" id="catTabHarvester">🌾 Harvesters</button>
+      <button class="dist-btn" onclick="filterCategory('tiller',this)" id="catTabTiller">⚙️ Tillers</button>
+      <button class="dist-btn" onclick="filterCategory('sprayer',this)" id="catTabSprayer">💨 Sprayers</button>
+      <button class="dist-btn" onclick="filterCategory('irrigation',this)" id="catTabIrrigation">💧 Irrigation</button>
+      <button class="dist-btn" onclick="filterCategory('seeder',this)" id="catTabSeeder">🌱 Seeders</button>
     </div>
-    <div class="table-responsive">
-      <table class="table mb-0">
-        <thead style="background:#f9fafb;">
-          <tr>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Equipment</th>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Category</th>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Owner</th>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Price/Day</th>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Bookings</th>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Status</th>
-            <th style="padding:14px 20px;font-size:0.8rem;color:var(--text-muted);font-weight:600;">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="equipmentTableBody">
-          <!-- Populated by JS -->
-        </tbody>
-      </table>
-    </div>
-    <div class="card-footer d-flex justify-content-between align-items-center" style="padding:16px 24px;border-top:1px solid var(--border);">
-      <div style="font-size:0.85rem;color:var(--text-muted);">Page 1 of 146</div>
-      <div style="display:flex;gap:4px;">
-        <button class="pagination-btn"><i class="bi bi-chevron-left"></i></button>
-        <button class="pagination-btn active">1</button>
-        <button class="pagination-btn">2</button>
-        <button class="pagination-btn">3</button>
-        <button class="pagination-btn">...</button>
-        <button class="pagination-btn">146</button>
-        <button class="pagination-btn"><i class="bi bi-chevron-right"></i></button>
+
+    <div style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div id="locationDisplay" style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:100px;padding:5px 14px;color:rgba(255,255,255,0.85);font-size:0.82rem;display:flex;align-items:center;gap:6px;cursor:pointer;" onclick="detectLocation()">
+        <i class="bi bi-geo-alt"></i><span id="locationText">Belgaum, Karnataka</span>
       </div>
+      <button onclick="detectLocation()" style="background:none;border:none;color:rgba(255,255,255,0.6);font-size:0.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;"><i class="bi bi-crosshair me-1"></i>Use my location</button>
     </div>
   </div>
 </div>
 
-<script>
-const EQUIPMENT_DATA = [
-  {id:1,name:'Mahindra Tractor 45HP',emoji:'🚜',category:'Tractor',owner:'Vijay Shinde',district:'Belgaum',price:1200,bookings:24,isVerified:true,isActive:true,reports:0},
-  {id:2,name:'John Deere Harvester X9',emoji:'🌾',category:'Harvester',owner:'Anand Kulkarni',district:'Dharwad',price:3500,bookings:18,isVerified:true,isActive:true,reports:0},
-  {id:3,name:'Rotary Tiller Heavy Duty',emoji:'⚙️',category:'Tiller',owner:'Mohan Desai',district:'Bijapur',price:650,bookings:12,isVerified:false,isActive:true,reports:0},
-  {id:4,name:'Power Sprayer 16L',emoji:'💨',category:'Sprayer',owner:'Ravi Hegde',district:'Gadag',price:350,bookings:8,isVerified:true,isActive:true,reports:2},
-  {id:5,name:'Drip Irrigation Kit',emoji:'💧',category:'Irrigation',owner:'Suresh Patil',district:'Hubli',price:400,bookings:15,isVerified:true,isActive:true,reports:0},
-  {id:6,name:'Kubota Tractor M5071',emoji:'🚜',category:'Tractor',owner:'Prakash Rao',district:'Mysore',price:1400,bookings:31,isVerified:true,isActive:true,reports:0},
-  {id:7,name:'Mini Combine Harvester',emoji:'🌾',category:'Harvester',owner:'Ganesh Iyer',district:'Tumkur',price:2800,bookings:5,isVerified:false,isActive:true,reports:0},
-  {id:8,name:'Boom Sprayer 200L',emoji:'💨',category:'Sprayer',owner:'Nagaraj SB',district:'Shimoga',price:550,bookings:9,isVerified:true,isActive:false,reports:0},
-  {id:9,name:'Plough Disc 3-Bottom',emoji:'🌱',category:'Tiller',owner:'Kempanna DM',district:'Bagalkot',price:450,bookings:14,isVerified:true,isActive:true,reports:0},
-  {id:10,name:'Smart Irrigation System',emoji:'💧',category:'Irrigation',owner:'Shivanand Koujali',district:'Belgaum',price:600,bookings:7,isVerified:true,isActive:true,reports:1},
-];
+<!-- SEARCH STRIP -->
+<div class="search-strip">
+  <div class="container">
+    <div class="d-flex gap-3 align-items-center flex-wrap">
+      <button class="mobile-filter-btn" onclick="toggleSidebar()"><i class="bi bi-funnel-fill"></i>Filters</button>
+      <div class="search-bar">
+        <i class="bi bi-search" style="color:#aaa;"></i>
+        <input type="text" id="searchInput" placeholder="Search by equipment name or location..." oninput="filterCards()"/>
+        <button onclick="document.getElementById('searchInput').value='';filterCards();" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:0.9rem;display:none;" id="clearSearchBtn"><i class="bi bi-x"></i></button>
+      </div>
+      <button class="btn-search" onclick="filterCards()">Search</button>
+      <select class="sort-select" onchange="sortCards(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="nearest">Nearest First</option>
+      </select>
+    </div>
+  </div>
+</div>
 
-let currentEquipment = [...EQUIPMENT_DATA];
+<!-- MAIN LAYOUT -->
+<div class="container-fluid px-0">
+<div class="main-layout">
 
-function renderEquipment(equipment) {
-  const tbody = document.getElementById('equipmentTableBody');
-  if (!equipment.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">No equipment found</td></tr>';
-    return;
-  }
-  tbody.innerHTML = equipment.map(item => `
-    <tr style="border-top:1px solid var(--border);">
-      <td style="padding:16px 20px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div class="equip-img">${item.emoji}</div>
-          <div>
-            <div style="font-weight:600;color:var(--text-dark);font-size:0.9rem;">${item.name}</div>
-            <div style="font-size:0.8rem;color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>${item.district}</div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="d-flex justify-content-between align-items-center mb-3 d-lg-none">
+      <strong style="font-size:1rem;">Filters</strong>
+      <button onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--text-muted);"><i class="bi bi-x"></i></button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Equipment Type</div>
+      <div class="filter-option"><input type="checkbox" id="cat1" checked onchange="filterCards()"><label for="cat1">Tractor</label><span class="count">42</span></div>
+      <div class="filter-option"><input type="checkbox" id="cat2" checked onchange="filterCards()"><label for="cat2">Harvester</label><span class="count">18</span></div>
+      <div class="filter-option"><input type="checkbox" id="cat3" checked onchange="filterCards()"><label for="cat3">Tiller / Cultivator</label><span class="count">27</span></div>
+      <div class="filter-option"><input type="checkbox" id="cat4" checked onchange="filterCards()"><label for="cat4">Sprayer</label><span class="count">35</span></div>
+      <div class="filter-option"><input type="checkbox" id="cat5" checked onchange="filterCards()"><label for="cat5">Irrigation Kit</label><span class="count">14</span></div>
+      <div class="filter-option"><input type="checkbox" id="cat6" checked onchange="filterCards()"><label for="cat6">Plough / Seeder</label><span class="count">22</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Availability</div>
+      <div class="filter-option"><input type="checkbox" id="av1" checked onchange="filterCards()"><label for="av1">Available Now</label></div>
+      <div class="filter-option"><input type="checkbox" id="av2" onchange="filterCards()"><label for="av2">Available This Week</label></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Price per Day</div>
+      <div class="price-range">
+        <input type="range" min="200" max="5000" value="5000" step="100" id="priceRange" oninput="updatePrice(this.value)"/>
+        <div class="price-labels"><span>₹200</span><span id="priceVal" style="color:var(--green-mid);font-weight:700;">₹5,000</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Distance</div>
+      <div class="distance-btns">
+        <button class="dist-btn active" onclick="setDist(this,'5')">5 km</button>
+        <button class="dist-btn" onclick="setDist(this,'10')">10 km</button>
+        <button class="dist-btn" onclick="setDist(this,'25')">25 km</button>
+        <button class="dist-btn" onclick="setDist(this,'50')">50 km</button>
+        <button class="dist-btn" onclick="setDist(this,'any')">Any</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Minimum Rating</div>
+      <div class="filter-option"><input type="radio" name="rating" value="4.5" onchange="filterCards()"><label style="margin-left:8px;">⭐ 4.5 & above</label></div>
+      <div class="filter-option"><input type="radio" name="rating" value="4" onchange="filterCards()"><label style="margin-left:8px;">⭐ 4.0 & above</label></div>
+      <div class="filter-option"><input type="radio" name="rating" value="0" checked onchange="filterCards()"><label style="margin-left:8px;">Any Rating</label></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Verified Only</div>
+      <div class="filter-option"><input type="checkbox" id="verifiedOnly" onchange="filterCards()"><label for="verifiedOnly">Show verified equipment only</label></div>
+    </div>
+
+    <button class="btn-apply" onclick="filterCards();showToast('Filters applied!','success',2000);"><i class="bi bi-funnel me-1"></i>Apply Filters</button>
+    <button class="btn-clear" onclick="clearFilters()">Clear All</button>
+  </aside>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <!-- Active Filter Tags -->
+    <div class="active-filters" id="activeFilters">
+      <span class="filter-tag">Karnataka <button onclick="removeFilter(this)"><i class="bi bi-x"></i></button></span>
+      <span class="filter-tag">Available Now <button onclick="removeFilter(this)"><i class="bi bi-x"></i></button></span>
+    </div>
+
+    <!-- Results Bar -->
+    <div class="results-bar">
+      <div class="results-count">Showing <strong id="countDisplay">9</strong> of <strong>158</strong> equipment</div>
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <!-- Compare button -->
+        <button id="compareBtn" onclick="openCompare()" style="display:none;background:var(--amber);color:var(--green-dark);border:none;border-radius:7px;padding:7px 14px;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;"><i class="bi bi-bar-chart me-1"></i>Compare (<span id="compareCount">0</span>)</button>
+        <div class="view-toggle">
+          <button class="view-btn active" onclick="setView('grid',this)" title="Grid view"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+          <button class="view-btn" onclick="setView('list',this)" title="List view"><i class="bi bi-list-ul"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <div id="gridView">
+      <div class="row g-3" id="equipGrid">
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="mahindra tractor" data-price="1200" data-rating="4.8" data-type="tractor" data-available="true" data-verified="true">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#e8f5ee,#c8e6c9);">
+              <span class="equip-emoji">🚜</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Mahindra Tractor 45HP</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Belgaum</span>
+                <span class="meta-tag"><i class="bi bi-speedometer2"></i>45 HP</span>
+                <span class="meta-tag"><i class="bi bi-person-check"></i>Verified</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★★</span>4.8<span>(32)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹1,200 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Mahindra Tractor 45HP','🚜','₹1,200','4.8','32','Belgaum','Vijay Shinde','45HP Diesel, 4WD, 1800kg lift capacity')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </td>
-      <td style="padding:16px 20px;"><span class="badge-category">${item.category}</span></td>
-      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-dark);">${item.owner}</td>
-      <td style="padding:16px 20px;font-size:0.9rem;font-weight:600;color:var(--green-mid);">₹${item.price}</td>
-      <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-muted);">${item.bookings}</td>
-      <td style="padding:16px 20px;">
-        ${item.reports > 0
-          ? `<span style="font-size:0.8rem;color:#ef4444;font-weight:600;">${item.reports} Reports</span>`
-          : item.isVerified
-            ? `<span class="badge-category badge-verified">${item.isActive ? 'Active' : 'Inactive'}</span>`
-            : `<span class="badge-category badge-pending">Pending</span>`
-        }
-      </td>
-      <td style="padding:16px 20px;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-action btn-verify" onclick="viewEquipment(${item.id})" title="View"><i class="bi bi-eye"></i></button>
-          ${!item.isVerified ? `<button class="btn-action btn-verify" onclick="verifyEquipment(${item.id})">Verify</button>` : ''}
-          ${item.reports > 0 ? `<button class="btn-action btn-delete" onclick="viewReports(${item.id})">Reports</button>` : ''}
-          <button class="btn-action btn-delete" onclick="deleteEquipment(${item.id})" title="Delete"><i class="bi bi-trash"></i></button>
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="rotary tiller" data-price="650" data-rating="4.5" data-type="tiller" data-available="true" data-verified="true">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#fff8e1,#fff3cd);">
+              <span class="equip-emoji">⚙️</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Rotary Tiller Heavy Duty</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Dharwad</span>
+                <span class="meta-tag"><i class="bi bi-rulers"></i>6 ft Width</span>
+                <span class="meta-tag"><i class="bi bi-person-check"></i>Verified</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★★</span>4.5<span>(18)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹650 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Rotary Tiller Heavy Duty','⚙️','₹650','4.5','18','Dharwad','Anand Kulkarni','6ft width, PTO driven, heavy-duty blades')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </td>
-    </tr>
-  `).join('');
-}
 
-function verifyEquipment(id) {
-  const item = currentEquipment.find(e => e.id === id);
-  if (item) { item.isVerified = true; renderEquipment(currentEquipment); showToast('Equipment verified','success'); }
-}
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="combined harvester" data-price="3500" data-rating="4.9" data-type="harvester" data-available="false" data-verified="true">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);">
+              <span class="equip-emoji">🌾</span>
+              <span class="tag tag-booked">Booked</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Combined Harvester 2024</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Gadag</span>
+                <span class="meta-tag"><i class="bi bi-calendar3"></i>2024 Model</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★★</span>4.9<span>(47)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹3,500 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Combined Harvester 2024','🌾','₹3,500','4.9','47','Gadag','Ravi Hegde','2024 model, wheat & paddy, includes operator')">Quick</button>
+                  <button class="btn-rent" style="background:#9ca3af;cursor:not-allowed;" onclick="showAvailabilityAlert()">Booked</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-function deleteEquipment(id) {
-  if (confirm('Are you sure you want to delete this equipment listing?')) {
-    currentEquipment = currentEquipment.filter(e => e.id !== id);
-    renderEquipment(currentEquipment);
-    showToast('Equipment deleted','error');
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="drip irrigation kit" data-price="400" data-rating="4.3" data-type="irrigation" data-available="true" data-verified="false">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#e8eaf6,#c5cae9);">
+              <span class="equip-emoji">💧</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Drip Irrigation Kit</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Hubli</span>
+                <span class="meta-tag"><i class="bi bi-grid-1x2"></i>2 Acre Coverage</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★☆</span>4.3<span>(11)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹400 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Drip Irrigation Kit','💧','₹400','4.3','11','Hubli','Suresh Patil','2-acre coverage, drippers included, easy install')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="power sprayer" data-price="350" data-rating="4.6" data-type="sprayer" data-available="true" data-verified="true">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#fce4ec,#f8bbd0);">
+              <span class="equip-emoji">💨</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn active" onclick="toggleWish(this)"><i class="bi bi-heart-fill"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Power Sprayer 16L</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Bijapur</span>
+                <span class="meta-tag"><i class="bi bi-droplet-half"></i>16 L Tank</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★★</span>4.6<span>(23)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹350 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Power Sprayer 16L','💨','₹350','4.6','23','Bijapur','Mohan Desai','16L motorized, 15m spray range, pesticide safe')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="john deere tractor" data-price="2200" data-rating="4.9" data-type="tractor" data-available="true" data-verified="true">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#e8f5ee,#a5d6a7);">
+              <span class="equip-emoji">🚛</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>John Deere 5050D 50HP</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Mysore</span>
+                <span class="meta-tag"><i class="bi bi-speedometer2"></i>50 HP</span>
+                <span class="meta-tag"><i class="bi bi-shield-check"></i>Premium</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★★</span>4.9<span>(61)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹2,200 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('John Deere 5050D 50HP','🚛','₹2,200','4.9','61','Mysore','Ravi Hegde','50HP, AC cabin, GPS tracking, premium service')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="seed drill machine" data-price="550" data-rating="4.2" data-type="seeder" data-available="true" data-verified="false">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);">
+              <span class="equip-emoji">🌱</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Seed Drill Machine</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Raichur</span>
+                <span class="meta-tag"><i class="bi bi-columns-gap"></i>9 Row</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★☆</span>4.2<span>(9)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹550 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Seed Drill Machine','🌱','₹550','4.2','9','Raichur','Prakash Nayak','9-row, adjustable row spacing, all seed types')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="mini tractor kubota" data-price="800" data-rating="4.4" data-type="tractor" data-available="true" data-verified="true">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#e0f2f1,#b2dfdb);">
+              <span class="equip-emoji">🚜</span>
+              <span class="tag tag-available">Available</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Kubota Mini Tractor 24HP</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Hassan</span>
+                <span class="meta-tag"><i class="bi bi-speedometer2"></i>24 HP</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★☆</span>4.4<span>(16)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹800 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Kubota Mini Tractor 24HP','🚜','₹800','4.4','16','Hassan','Sunil Rao','24HP compact, ideal for small farms, easy to operate')">Quick</button>
+                  <a href="equipment-detail.html" class="btn-rent">Rent</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-4 equip-item" data-name="disc harrow plough" data-price="480" data-rating="4.1" data-type="plough" data-available="false" data-verified="false">
+          <div class="equip-card">
+            <div class="equip-img" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2);">
+              <span class="equip-emoji">🔧</span>
+              <span class="tag tag-maintenance">Maintenance</span>
+              <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+            </div>
+            <div class="equip-body">
+              <h5>Disc Harrow Plough</h5>
+              <div class="equip-meta">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Davanagere</span>
+                <span class="meta-tag"><i class="bi bi-circle-half"></i>8 Disc</span>
+              </div>
+              <div class="rating"><span class="stars">★★★★☆</span>4.1<span>(7)</span></div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="equip-price">₹480 <span>/ day</span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn-details" onclick="quickView('Disc Harrow Plough','🔧','₹480','4.1','7','Davanagere','Kiran Patil','8-disc, deep tillage, back in 3 days')">Quick</button>
+                  <button class="btn-rent" style="background:#f59e0b;" onclick="showToast('Available again in ~3 days. Add to wishlist to get notified!','info',4000)">Soon</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="listView" style="display:none;">
+      <div id="equipList">
+        <div class="list-card">
+          <div class="list-img">🚜</div>
+          <div class="list-body">
+            <div>
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <h5 style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--green-dark);margin-bottom:4px;">Mahindra Tractor 45HP</h5>
+                <span class="tag tag-available" style="font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:100px;">Available</span>
+              </div>
+              <div class="equip-meta" style="margin-bottom:8px;">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Belgaum, Karnataka</span>
+                <span class="meta-tag"><i class="bi bi-speedometer2"></i>45 HP</span>
+                <span class="meta-tag"><i class="bi bi-person-check"></i>Verified Owner</span>
+              </div>
+              <div class="rating" style="margin-bottom:8px;"><span class="stars">★★★★★</span>4.8 (32 reviews)</div>
+            </div>
+            <div class="list-actions">
+              <div class="equip-price" style="font-size:1.2rem;">₹1,200 <span style="font-size:0.78rem;color:var(--text-muted);font-weight:400;">/ day</span></div>
+              <a href="equipment-detail.html" class="btn-details">View Details</a>
+              <a href="equipment-detail.html" class="btn-rent">Rent Now</a>
+            </div>
+          </div>
+        </div>
+        <div class="list-card">
+          <div class="list-img">⚙️</div>
+          <div class="list-body">
+            <div>
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <h5 style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--green-dark);margin-bottom:4px;">Rotary Tiller Heavy Duty</h5>
+                <span class="tag tag-available" style="font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:100px;">Available</span>
+              </div>
+              <div class="equip-meta" style="margin-bottom:8px;">
+                <span class="meta-tag"><i class="bi bi-geo-alt"></i>Dharwad, Karnataka</span>
+                <span class="meta-tag"><i class="bi bi-rulers"></i>6 ft Width</span>
+              </div>
+              <div class="rating" style="margin-bottom:8px;"><span class="stars">★★★★★</span>4.5 (18 reviews)</div>
+            </div>
+            <div class="list-actions">
+              <div class="equip-price" style="font-size:1.2rem;">₹650 <span style="font-size:0.78rem;color:var(--text-muted);font-weight:400;">/ day</span></div>
+              <a href="equipment-detail.html" class="btn-details">View Details</a>
+              <a href="equipment-detail.html" class="btn-rent">Rent Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div id="noResults" style="display:none;text-align:center;padding:60px 20px;">
+      <div style="font-size:4rem;margin-bottom:16px;">🔍</div>
+      <h5 style="color:var(--green-dark);font-family:'Playfair Display',serif;">No Equipment Found</h5>
+      <p style="color:var(--text-muted);">Try adjusting your filters or search terms.</p>
+      <button class="btn-apply" style="width:auto;padding:10px 24px;margin-top:14px;" onclick="clearFilters()">Clear Filters</button>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination-wrap">
+      <button class="pg-btn"><i class="bi bi-chevron-left"></i></button>
+      <button class="pg-btn active">1</button>
+      <button class="pg-btn" onclick="showToast('Loading page 2...','info',1500)">2</button>
+      <button class="pg-btn" onclick="showToast('Loading page 3...','info',1500)">3</button>
+      <button class="pg-btn"><i class="bi bi-chevron-right"></i></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-overlay" id="quickViewModal">
+  <div class="modal-box">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <h5 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--green-dark);margin:0;" id="qvName">–</h5>
+      <button onclick="closeQuickView()" style="background:none;border:none;cursor:pointer;font-size:1.3rem;color:#9ca3af;"><i class="bi bi-x"></i></button>
+    </div>
+    <div style="padding:24px;">
+      <div style="text-align:center;font-size:6rem;margin-bottom:16px;" id="qvEmoji">–</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="background:#f9fafb;border-radius:10px;padding:12px;"><div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:3px;">PRICE</div><div style="font-size:1.1rem;font-weight:700;color:var(--green-mid);" id="qvPrice">–</div></div>
+        <div style="background:#f9fafb;border-radius:10px;padding:12px;"><div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:3px;">RATING</div><div style="font-size:1.1rem;font-weight:700;color:var(--text-dark);" id="qvRating">–</div></div>
+        <div style="background:#f9fafb;border-radius:10px;padding:12px;"><div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:3px;">LOCATION</div><div style="font-size:0.93rem;font-weight:600;color:var(--text-dark);" id="qvLoc">–</div></div>
+        <div style="background:#f9fafb;border-radius:10px;padding:12px;"><div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:3px;">OWNER</div><div style="font-size:0.93rem;font-weight:600;color:var(--text-dark);" id="qvOwner">–</div></div>
+      </div>
+      <div style="background:#f0fdf4;border-radius:10px;padding:12px 14px;font-size:0.85rem;color:var(--green-mid);margin-bottom:18px;" id="qvSpec">–</div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="closeQuickView()" style="flex:1;padding:11px;border:1.5px solid var(--border);border-radius:10px;background:white;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">Close</button>
+        <a href="equipment-detail.html" class="btn-rent" style="flex:2;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:10px;text-decoration:none;"><i class="bi bi-calendar-check"></i>Book Now</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar overlay -->
+<div id="sidebarOverlay" onclick="toggleSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1999;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/translations.js"></script>
+<script>
+let compareList = [];
+let wishlistCount = parseInt(localStorage.getItem('ky_wishlist_count')||'0');
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+window.onload = function() {
+  initLanguage();
+  const user = JSON.parse(localStorage.getItem('ky_user')||sessionStorage.getItem('ky_user')||'null');
+  if (user) {
+    document.getElementById('navLoginBtn').textContent = user.name.split(' ')[0];
+    document.getElementById('navDashBtn').textContent = 'Dashboard';
+    document.getElementById('navDashBtn').href = 'dashboard.html';
+    document.getElementById('navLogoutBtn').style.display = 'block';
   }
+  autoDetectLocationAndLoad();
+  loadEquipmentFromAPI();
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOCATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function detectLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported.','error'); return; }
+  showToast('Detecting location...','info',2000);
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const { latitude, longitude } = pos.coords;
+    localStorage.setItem('ky_user_lat', latitude);
+    localStorage.setItem('ky_user_lng', longitude);
+    await loadNearbyFromAPI(latitude, longitude);
+    showToast('Location detected! Showing nearby equipment.','success');
+    filterCards();
+  }, () => showToast('Location access denied. Using default.','warning'));
 }
 
-function viewEquipment(id) {
-  const item = currentEquipment.find(e => e.id === id);
-  if (item) showToast(`Viewing ${item.name}`,'info');
-}
-
-function viewReports(id) {
-  const item = currentEquipment.find(e => e.id === id);
-  if (item) showToast(`${item.reports} reports for ${item.name} - viewing...`,'warning');
-}
-
-function filterEquipment() {
-  const search = document.getElementById('searchInput').value.toLowerCase();
-  const category = document.getElementById('categoryFilter').value;
-  const status = document.getElementById('statusFilter').value;
-
-  currentEquipment = EQUIPMENT_DATA.filter(item => {
-    const matchSearch = item.name.toLowerCase().includes(search) || item.owner.toLowerCase().includes(search) || item.district.toLowerCase().includes(search);
-    const matchCategory = !category || item.category.toLowerCase() === category;
-    const matchStatus = !status ||
-      (status === 'verified' && item.isVerified) ||
-      (status === 'unverified' && !item.isVerified) ||
-      (status === 'active' && item.isActive) ||
-      (status === 'inactive' && !item.isActive);
-    return matchSearch && matchCategory && matchStatus;
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FILTER & SORT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  document.getElementById('clearSearchBtn').style.display = q ? 'block':'none';
+  const maxPrice = parseInt(document.getElementById('priceRange').value);
+  const minRating = parseFloat(document.querySelector('input[name="rating"]:checked')?.value||'0');
+  const verifiedOnly = document.getElementById('verifiedOnly').checked;
+  const avNow = document.getElementById('av1').checked;
+  const items = document.querySelectorAll('.equip-item');
+  let visible = 0;
+  items.forEach(item => {
+    const name     = item.dataset.name||'';
+    const price    = parseInt(item.dataset.price||'0');
+    const rating   = parseFloat(item.dataset.rating||'0');
+    const avail    = item.dataset.available==='true';
+    const verified = item.dataset.verified==='true';
+    let show = true;
+    if (q && !name.includes(q)) show=false;
+    if (price > maxPrice) show=false;
+    if (rating < minRating) show=false;
+    if (verifiedOnly && !verified) show=false;
+    if (avNow && !avail) show=false;
+    item.style.display = show ? '' : 'none';
+    if (show) visible++;
   });
-  renderEquipment(currentEquipment);
+  document.getElementById('countDisplay').textContent = visible;
+  document.getElementById('noResults').style.display = visible===0 ? 'block':'none';
 }
 
-document.getElementById('searchInput').addEventListener('input',filterEquipment);
-document.getElementById('categoryFilter').addEventListener('change',filterEquipment);
-document.getElementById('statusFilter').addEventListener('change',filterEquipment);
+function sortCards(val) {
+  const grid = document.getElementById('equipGrid');
+  const items = [...grid.querySelectorAll('.equip-item')];
+  items.sort((a,b)=>{
+    if (val==='price-low')  return a.dataset.price-b.dataset.price;
+    if (val==='price-high') return b.dataset.price-a.dataset.price;
+    if (val==='rating')     return b.dataset.rating-a.dataset.rating;
+    return 0;
+  });
+  items.forEach(i=>grid.appendChild(i));
+  showToast(`Sorted by ${val.replace('-',' ')}`, 'info', 1500);
+}
 
-function showToast(msg,type='success') {
+function updatePrice(v) {
+  document.getElementById('priceVal').textContent='₹'+parseInt(v).toLocaleString();
+  filterCards();
+}
+
+function setDist(btn, dist) {
+  document.querySelectorAll('.dist-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(`Showing equipment within ${dist==='any'?'any distance':dist+' km'}`, 'info', 2000);
+}
+
+function clearFilters() {
+  document.getElementById('searchInput').value='';
+  document.querySelectorAll('.sidebar input[type="checkbox"]').forEach(c=>c.checked=true);
+  document.getElementById('verifiedOnly').checked=false;
+  document.getElementById('priceRange').value=5000;
+  document.getElementById('priceVal').textContent='₹5,000';
+  document.querySelector('input[name="rating"][value="0"]').checked=true;
+  document.querySelectorAll('.dist-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  filterCards();
+  showToast('Filters cleared','info',1500);
+}
+
+function removeFilter(btn) {
+  btn.parentElement.remove();
+  filterCards();
+}
+
+// Category Tab Filter
+function filterCategory(cat, btn) {
+  // Update tab active state
+  document.querySelectorAll('.dist-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Filter equipment cards
+  const items = document.querySelectorAll('.equip-item');
+  let visible = 0;
+  items.forEach(item => {
+    const type = item.dataset.type || '';
+    let show = true;
+    if (cat !== 'all' && cat !== type) {
+      show = false;
+    }
+    item.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+
+  document.getElementById('countDisplay').textContent = visible;
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+
+  const catNames = {all:'All Equipment',tractor:'Tractors',harvester:'Harvesters',tiller:'Tillers',sprayer:'Sprayers',irrigation:'Irrigation',seeder:'Seeders'};
+  showToast(`Showing ${catNames[cat] || cat}`, 'info', 1500);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// VIEW TOGGLE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function setView(v, btn) {
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('gridView').style.display = v==='grid'?'block':'none';
+  document.getElementById('listView').style.display = v==='list'?'block':'none';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// WISHLIST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function toggleWish(btn) {
+  const user = JSON.parse(localStorage.getItem('ky_user')||sessionStorage.getItem('ky_user')||'null');
+  if (!user) { showToast('Please login to save to wishlist.','warning'); return; }
+  btn.classList.toggle('active');
+  const icon=btn.querySelector('i');
+  const added = btn.classList.contains('active');
+  icon.className = added?'bi bi-heart-fill':'bi bi-heart';
+  wishlistCount += added?1:-1;
+  localStorage.setItem('ky_wishlist_count', wishlistCount);
+  showToast(added?'Added to wishlist ❤️':'Removed from wishlist','success',2000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// QUICK VIEW
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function quickView(name,emoji,price,rating,reviews,loc,owner,spec) {
+  document.getElementById('qvName').textContent=name;
+  document.getElementById('qvEmoji').textContent=emoji;
+  document.getElementById('qvPrice').textContent=price+'/day';
+  document.getElementById('qvRating').textContent=`⭐ ${rating} (${reviews} reviews)`;
+  document.getElementById('qvLoc').textContent=loc;
+  document.getElementById('qvOwner').textContent=owner;
+  document.getElementById('qvSpec').innerHTML=`<i class="bi bi-info-circle me-1"></i>${spec}`;
+  document.getElementById('quickViewModal').classList.add('show');
+}
+
+function closeQuickView() { document.getElementById('quickViewModal').classList.remove('show'); }
+
+function showAvailabilityAlert() {
+  showToast('This equipment is booked. Add to wishlist to get notified when available!','warning',4000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SIDEBAR (MOBILE)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function toggleSidebar() {
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('sidebarOverlay');
+  const open=sb.classList.toggle('open');
+  ov.style.display=open?'block':'none';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TOAST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showToast(msg,type='success',duration=4000) {
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
   const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
   const c=document.getElementById('toastContainer');
   const t=document.createElement('div');
-  t.className='toast-item';
-  t.style.borderColor=colors[type];
-  t.innerHTML=`<span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
   c.appendChild(t);
-  setTimeout(()=>t.remove(),3000);
+  setTimeout(()=>t.remove(),duration);
 }
 
-renderEquipment(currentEquipment);
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTO LOCATION + NEARBY EQUIPMENT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function autoDetectLocationAndLoad() {
+  if (!navigator.geolocation) return;
+
+  const savedLat = localStorage.getItem('ky_user_lat');
+  const savedLng = localStorage.getItem('ky_user_lng');
+
+  if (savedLat && savedLng) {
+    await loadNearbyFromAPI(parseFloat(savedLat), parseFloat(savedLng));
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      localStorage.setItem('ky_user_lat', latitude);
+      localStorage.setItem('ky_user_lng', longitude);
+      await loadNearbyFromAPI(latitude, longitude);
+    },
+    (err) => {
+      console.log('Location access denied');
+    },
+    { timeout: 10000, maximumAge: 300000 }
+  );
+}
+
+async function loadNearbyFromAPI(lat, lng, km = 25) {
+  try {
+    showToast('Finding equipment near you...', 'info', 2000);
+    const res = await fetch(`http://localhost:5000/api/location/nearby?lat=${lat}&lng=${lng}&km=${km}`);
+    const data = await res.json();
+
+    if (data.success && data.data) {
+      if (data.data.fallback && data.data.fallback === true) {
+        showToast(data.data.message || `No equipment found within ${km}km.`, 'info', 5000);
+      } else if (data.data.items && data.data.items.length > 0) {
+        document.getElementById('locationText').textContent = `${data.data.user_district || 'Your Area'}, Karnataka`;
+        document.getElementById('countDisplay').textContent = data.data.total;
+        showToast(`Found ${data.data.total} equipment near you!`, 'success', 3000);
+      }
+    }
+  } catch (e) {
+    console.log('Could not load nearby equipment:', e);
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOAD EQUIPMENT FROM API
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function loadEquipmentFromAPI() {
+  try {
+    showToast('Loading equipment...', 'info', 2000);
+    const res = await fetch('http://localhost:5000/api/equipment?per_page=50');
+    const data = await res.json();
+
+    if (data.success && data.data.items && data.data.items.length > 0) {
+      updateEquipmentGrid(data.data.items);
+      document.getElementById('countDisplay').textContent = data.data.total;
+      showToast(`Loaded ${data.data.items.length} equipment from server!`, 'success');
+    } else {
+      // Load sample data if no equipment in DB
+      loadSampleEquipment();
+    }
+  } catch (e) {
+    console.log('API not available, showing demo equipment');
+    loadSampleEquipment();
+  }
+}
+
+function updateEquipmentGrid(items) {
+  const grid = document.getElementById('equipGrid');
+  grid.innerHTML = items.map(item => `
+    <div class="col-sm-6 col-xl-4 equip-item"
+         data-name="${item.name.toLowerCase()}"
+         data-price="${item.price_per_day}"
+         data-rating="${item.avg_rating || 0}"
+         data-type="${item.category_slug || 'other'}"
+         data-available="${item.status === 'available'}"
+         data-verified="${item.is_verified}">
+      <div class="equip-card">
+        <div class="equip-img" style="background:linear-gradient(135deg,#e8f5ee,#c8e6c9);">
+          <span class="equip-emoji">${item.icon_emoji || '🚜'}</span>
+          <span class="tag tag-${item.status === 'available' ? 'available' : 'booked'}">${item.status === 'available' ? 'Available' : item.status}</span>
+          <button class="wishlist-btn" onclick="toggleWish(this)"><i class="bi bi-heart"></i></button>
+        </div>
+        <div class="equip-body">
+          <h5>${item.name}</h5>
+          <div class="equip-meta">
+            <span class="meta-tag"><i class="bi bi-geo-alt"></i>${item.district || 'Karnataka'}</span>
+            ${item.engine_power_hp ? `<span class="meta-tag"><i class="bi bi-speedometer2"></i>${item.engine_power_hp} HP</span>` : ''}
+            ${item.is_verified ? `<span class="meta-tag"><i class="bi bi-person-check"></i>Verified</span>` : ''}
+          </div>
+          <div class="rating">
+            <span class="stars">${getStars(item.avg_rating || 0)}</span>${item.avg_rating || 0}<span>(${item.total_reviews || 0})</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="equip-price">₹${item.price_per_day.toLocaleString()} <span>/ day</span></div>
+            <div class="d-flex gap-2">
+              <button class="btn-details" onclick="quickView('${item.name}','${item.icon_emoji || '🚜'}','₹${item.price_per_day}','${item.avg_rating || 0}','${item.total_reviews || 0}','${item.district || 'Karnataka'}','${item.owner_name || 'Owner'}','${item.description || 'Quality equipment available for rent'}')">Quick</button>
+              <a href="equipment-detail.html?id=${item.id}" class="btn-rent">Rent</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getStars(rating) {
+  const full = Math.floor(rating);
+  const empty = 5 - full;
+  return '★'.repeat(full) + '☆'.repeat(empty);
+}
+
+function loadSampleEquipment() {
+  // Sample equipment is already in HTML, just filter works
+  showToast('Showing demo equipment. Register to see real data!', 'info', 4000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOGOUT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function doLogout(e) {
+  e.preventDefault();
+  localStorage.removeItem('ky_user');
+  localStorage.removeItem('ky_token');
+  localStorage.removeItem('ky_user_lat');
+  localStorage.removeItem('ky_user_lng');
+  sessionStorage.removeItem('ky_user');
+  sessionStorage.removeItem('ky_token');
+  showToast('Logged out successfully!', 'success');
+  setTimeout(() => { window.location.href = '../index.html'; }, 1000);
+}
 </script>
 </body>
 </html>

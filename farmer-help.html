@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farmer Help — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f5f7f5;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:14px 0;position:sticky;top:0;z-index:1000;}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .nav-link{color:rgba(255,255,255,0.85)!important;font-weight:500;font-size:0.9rem;}
+    .page-header{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);padding:32px 0;position:relative;overflow:hidden;}
+    .page-header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:30px;background:#f5f7f5;clip-path:ellipse(55% 100% at 50% 100%);}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:white;margin-bottom:4px;}
+    .page-header p{color:rgba(255,255,255,0.7);font-size:0.9rem;margin:0;}
+    .breadcrumb-item a{color:var(--amber);text-decoration:none;font-size:0.85rem;}
+    .breadcrumb-item.active{color:rgba(255,255,255,0.6);font-size:0.85rem;}
+    .section-card{background:var(--white);border-radius:16px;padding:28px;margin-bottom:24px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+    .section-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--green-dark);margin-bottom:6px;}
+    .section-sub{color:var(--text-muted);font-size:0.88rem;margin-bottom:20px;}
+    .section-header{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+    .section-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+    .grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+    .info-card{background:#f9fafb;border-radius:12px;padding:18px;border:1px solid var(--border);transition:all 0.25s;}
+    .info-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,58,42,0.1);border-color:var(--green-light);}
+    .info-card .card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+    .info-card .card-icon{font-size:2rem;}
+    .info-card h5{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--green-dark);margin-bottom:6px;}
+    .info-card p{font-size:0.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:10px;}
+    .info-card .card-meta{font-size:0.78rem;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:8px;}
+    .info-card .card-meta span{background:#f3f4f6;padding:3px 10px;border-radius:100px;}
+    .info-card .price-tag{background:rgba(45,106,79,0.1);color:var(--green-mid);font-size:0.82rem;font-weight:700;padding:4px 12px;border-radius:8px;}
+    .info-card a{color:var(--green-mid);font-size:0.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+    .info-card a:hover{color:var(--green-dark);}
+    /* Crop Advisor */
+    .crop-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+    .crop-tab{padding:8px 18px;border-radius:20px;border:1.5px solid var(--border);background:white;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;}
+    .crop-tab:hover,.crop-tab.active{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .crop-detail{display:none;padding:20px;background:#f0fdf4;border-radius:12px;border:1px solid var(--green-light);margin-top:16px;}
+    .crop-detail.active{display:block;}
+    .crop-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #e8f5ee;}
+    .crop-row:last-child{border-bottom:none;}
+    .crop-row .crop-icon{font-size:1.5rem;flex-shrink:0;}
+    .crop-row .crop-info h6{font-weight:700;color:var(--green-dark);margin-bottom:3px;font-size:0.92rem;}
+    .crop-row .crop-info p{font-size:0.8rem;color:var(--text-muted);margin:0;}
+    /* Insurance */
+    .ins-card{background:#f9fafb;border-radius:14px;padding:20px;border:1px solid var(--border);}
+    .ins-header{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+    .ins-logo{width:50px;height:50px;border-radius:10px;background:white;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.5rem;}
+    .ins-header h5{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--green-dark);margin:0;}
+    .ins-header p{font-size:0.78rem;color:var(--text-muted);margin:0;}
+    .ins-benefits{list-style:none;padding:0;margin:0 0 14px;}
+    .ins-benefits li{font-size:0.85rem;color:var(--text-dark);padding:6px 0;display:flex;align-items:center;gap:8px;}
+    .ins-benefits li i{color:var(--green-mid);flex-shrink:0;}
+    .ins-card .btn-call{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:10px 20px;font-weight:600;font-size:0.88rem;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'DM Sans',sans-serif;}
+    .ins-card .btn-call:hover{background:var(--green-dark);}
+    .ins-premium{border:2px solid var(--amber);position:relative;}
+    .ins-premium .badge{position:absolute;top:-10px;right:16px;background:var(--amber);color:var(--green-dark);font-size:0.72rem;font-weight:700;padding:4px 12px;border-radius:100px;}
+    /* Voice Search */
+    .search-voice{display:flex;gap:10px;margin-bottom:20px;}
+    .search-voice .search-input{flex:1;display:flex;gap:10px;border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;background:#f9fafb;}
+    .search-voice input{border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:0.93rem;flex:1;}
+    .voice-btn{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:10px 16px;font-weight:600;font-size:0.88rem;cursor:pointer;display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;}
+    .voice-btn:hover{background:var(--green-dark);}
+    .voice-btn.listening{background:#ef4444;animation:pulse-voice 1s infinite;}
+    @keyframes pulse-voice{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    /* TOAST */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:768px){.grid-3{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" href="farmer-help.html">Farmer Help</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <nav aria-label="breadcrumb" style="margin-bottom:10px;">
+      <ol class="breadcrumb" style="background:none;padding:0;margin:0;">
+        <li class="breadcrumb-item"><a href="../index.html">Home</a></li>
+        <li class="breadcrumb-item"><a href="dashboard.html" style="color:var(--amber);">Dashboard</a></li>
+        <li class="breadcrumb-item active">Farmer Help</li>
+      </ol>
+    </nav>
+    <h1>Farmer Help Center</h1>
+    <p>Everything a Karnataka farmer needs — fertilizers, crop guidance & insurance</p>
+
+    <!-- Voice Search -->
+    <div style="margin-top:16px;max-width:600px;">
+      <div class="search-voice">
+        <div class="search-input" style="flex:1;display:flex;align-items:center;gap:8px;">
+          <i class="bi bi-search" style="color:#aaa;"></i>
+          <input type="text" id="helpSearch" placeholder="ಬೆಳೆ ಸಲಹೆ ಹುಡುಕಿ... Search crop advice in Kannada or English..." oninput="searchHelp(this.value)"/>
+        </div>
+        <button class="voice-btn" id="voiceBtn" onclick="startVoiceInput()">
+          <i class="bi bi-mic-fill" id="voiceIcon"></i>
+          <span id="voiceLabel">Speak</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:60px;">
+
+  <!-- ===== FERTILIZERS ===== -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(45,106,79,0.12);color:var(--green-mid);">🧪</div>
+      <div>
+        <div class="section-title">Fertilizers & Chemicals</div>
+        <div class="section-sub">Essential fertilizers and crop protection chemicals available nearby</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="info-card">
+        <div class="card-top">
+          <div class="card-icon">🌾</div>
+          <span class="price-tag">Urea 46% N</span>
+        </div>
+        <h5>Urea (Nitrogen)</h5>
+        <p>Primary nitrogen source. Essential for vegetative growth. Apply 60-120 kg/acre for cereals.</p>
+        <div class="card-meta">
+          <span>💰 ₹300/50kg bag</span>
+          <span>📦 Available at KAU Mart</span>
+        </div>
+        <a href="#" onclick="showToast('KAU Mart: Urea @ ₹300/bag. Contact: 9876543210','info');return false;">📞 Contact Supplier →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top">
+          <div class="card-icon">💧</div>
+          <span class="price-tag">DAP 18% N</span>
+        </div>
+        <h5>DAP (Di-Ammonium Phosphate)</h5>
+        <p>High phosphorus fertilizer. Apply at sowing time for strong root development. Best for cereals.</p>
+        <div class="card-meta">
+          <span>💰 ₹1350/50kg bag</span>
+          <span>📦 IFFCO Authorized</span>
+        </div>
+        <a href="#" onclick="showToast('IFFCO: DAP @ ₹1350/bag. Contact: 9876543211','info');return false;">📞 Contact Supplier →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top">
+          <div class="card-icon">🌱</div>
+          <span class="price-tag">10:26:26 NPK</span>
+        </div>
+        <h5>Complex Fertilizer NPK 10:26:26</h5>
+        <p>Balanced nutrient mix for cash crops. Ideal for groundnut, soybean, and horticultural crops.</p>
+        <div class="card-meta">
+          <span>💰 ₹1450/50kg bag</span>
+          <span>📦 Coromandel Dealers</span>
+        </div>
+        <a href="#" onclick="showToast('Coromandel: NPK 10:26:26 @ ₹1450/bag. Contact: 9876543212','info');return false;">📞 Contact Supplier →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top">
+          <div class="card-icon">🐄</div>
+          <span class="price-tag">Organic</span>
+        </div>
+        <h5>Vermicompost / FYM</h5>
+        <p>Farm Yard Manure & Vermicompost for soil health. 2-3 tonnes/acre recommended annually.</p>
+        <div class="card-meta">
+          <span>💰 ₹400/tonne</span>
+          <span>🌿 Organic Certified</span>
+        </div>
+        <a href="#" onclick="showToast('Organic Farm Supply: FYM @ ₹400/tonne. Contact: 9876543213','info');return false;">📞 Contact Supplier →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top">
+          <div class="card-icon">🐛</div>
+          <span class="price-tag">Imidacloprid</span>
+        </div>
+        <h5>Pesticide - Imidacloprid 17.8% SL</h5>
+        <p>Systemic insecticide for sucking pests. Effective against aphids, jassids, and whiteflies.</p>
+        <div class="card-meta">
+          <span>💰 ₹550/litre</span>
+          <span>⚠️ PPE Required</span>
+        </div>
+        <a href="#" onclick="showToast('Crop Protection: Imidacloprid @ ₹550/L. Contact: 9876543214','info');return false;">📞 Contact Supplier →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top">
+          <div class="card-icon">🍄</div>
+          <span class="price-tag">Trichoderma</span>
+        </div>
+        <h5>Bio-Fertilizer - Trichoderma</h5>
+        <p>Bio-control agent for soil-borne diseases. Mix with FYM and apply before sowing.</p>
+        <div class="card-meta">
+          <span>💰 ₹200/kg</span>
+          <span>🌿 Bio-Certified</span>
+        </div>
+        <a href="#" onclick="showToast('Bio-Tech: Trichoderma @ ₹200/kg. Contact: 9876543215','info');return false;">📞 Contact Supplier →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CROP ADVISOR ===== -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(233,168,36,0.12);color:var(--amber);">🌾</div>
+      <div>
+        <div class="section-title">Crop Advisor / ಬೆಳೆ ಸಲಹೆ</div>
+        <div class="section-sub">Seasonal crop recommendations, sowing times, and harvest guidance for Karnataka farmers</div>
+      </div>
+    </div>
+
+    <div class="crop-tabs">
+      <button class="crop-tab active" onclick="showCrop('rabi',this)">Rabi (ರಬಿ) Oct-Dec</button>
+      <button class="crop-tab" onclick="showCrop('kharif',this)">Kharif (ಖಾರಿಫ್) Jun-Sep</button>
+      <button class="crop-tab" onclick="showCrop('zaid',this)">Zaid (ಜೈದ) Mar-Jun</button>
+      <button class="crop-tab" onclick="showCrop('horti',this)">Horticulture (ತೋಟಗಾರಿಕೆ)</button>
+    </div>
+
+    <div class="crop-detail active" id="cropRabi">
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Wheat (ಗೋಧಿ) — Belgaum, Dharwad Region</h6>
+          <p>Sow: Oct 15–Nov 15 | Harvest: Mar 15–Apr 15 | Irrigation: 4-5 times | Yield: 20-25 qtl/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Chickpea / Bengal Gram (ಕಡಲೆಕಾಯಿ) — Dharwad, Gadag</h6>
+          <p>Sow: Oct 20–Nov 10 | Harvest: Feb 20–Mar 10 | Rainfed: 15-20 qtl/acre | Irrigated: 25-30 qtl/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Mustard (ಸಾಸಿವೆ) — Tumkur, Hassan</h6>
+          <p>Sow: Oct 1–Nov 1 | Harvest: Feb 15–Mar 15 | Spacing: 30x10cm | Oil content: 38-42%</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Ragi (ರಾಗಿ) — Mandya, Hassan — Finger Millet</h6>
+          <p>Sow: June-July or Oct-Nov | Harvest: 120-150 days | Rainfed preferred | Protein: 7-8%</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Onion (ಈರುಳ್ಳಿ) — Gadag, Bellary</h6>
+          <p>Nursery: Sep-Oct | Transplant: Oct-Nov | Harvest: Mar-Apr | Market: RS Horticulture</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="crop-detail" id="cropKharif">
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Paddy / Rice (ಅಕ್ಕಿ) — Mandya, Mysore, Belgaum</h6>
+          <p>Nursery: May-June | Transplant: June-July | Harvest: Oct-Nov | Yield: 25-35 qtl/acre (BPT 2204)</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Ragi (ರಾಗಿ) — Tumkur, Hassan, Chikkamagaluru</h6>
+          <p>Sow: June 1–July 15 | Harvest: Oct-Nov | Rainfed | High drought tolerance | MR1, GPU 28 varieties</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Groundnut (ಎಳ್ಗೆಹಣ್ಣು) — Raichur, Bijapur, Koppal</h6>
+          <p>Sow: June 15–July 15 | Harvest: Oct-Nov | Rainfed | TMV 2, JL 24 varieties | Oil: 48-50%</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Soybean (ಸೋಯಾಬೀನ್) — Dharwad, Haveri</h6>
+          <p>Sow: June 15–July 15 | Harvest: Sep-Oct | JS 335, KDS 726 varieties | Yield: 10-15 qtl/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Maize (ಜೋಳ) — Belgaum, Dharwad, Gadag</h6>
+          <p>Sow: June-July | Harvest: Oct | Kharif: 25-30 qtl/acre | Hybrid: Pioneer 30Y87, Kaveri 900M</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Cotton (ಹತ್ತಾನೆ) — Raichur, Bijapur, Bellary</h6>
+          <p>Sow: May-June | Harvest: Dec-Jan | Bt Cotton recommended | Spacing: 90x60cm | Dharwad II, Bunny BGII</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Sugarcane (ಕಬ್ಬು) — Mandya, Belgaum, Mysore</h6>
+          <p>Plant: Feb-Mar or Oct-Nov | Harvest: 12-14 months | Co 86032, Co 62175 varieties | CCS: 11-13%</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="crop-detail" id="cropZaid">
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Green Gram / Moong (ಪಚಂಡರ ಬೇಳೆ) — Belgaum, Dharwad</h6>
+          <p>Sow: March 15–April 15 | Harvest: June-July | Duration: 60-65 days | Yield: 6-8 qtl/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Black Gram / Udid (ಉದ್ದು) — Gadag, Haveri</h6>
+          <p>Sow: March-April | Harvest: June-July | T64, DBGV 18 varieties | Duration: 70-75 days</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Watermelon (ಕಲ್ಲಂಗಡಿ) — Belgaum, Bagalkot</h6>
+          <p>Sow: Jan-Feb | Harvest: Apr-May | Spacing: 2x2m | Arka Jyoti, Sugar Baby | Market price: ₹15-25/kg</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌾</div>
+        <div class="crop-info">
+          <h6>Muskmelon (ಕರ್ಬೂಜು) — Gadag, Dharwad</h2>
+          <p>Sow: Feb-March | Harvest: May-June | Hesh 817, Arka Rajni | Irrigation: frequent | Sweet: 10-12% TSS</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="crop-detail" id="cropHorti">
+      <div class="crop-row">
+        <div class="crop-icon">🍅</div>
+        <div class="crop-info">
+          <h6>Tomato (ಬಾತಾಕಿ) — Kolar, Bangalore Rural</h6>
+          <p>Nursery: Year-round (summer protected) | Harvest: 65-75 days after transplant | Yield: 15-20 t/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🥔</div>
+        <div class="crop-info">
+          <h6>Potato (ಆಲೂಗಡ್ಡೆ) — Kolar, Hassan</h6>
+          <p>Plant: Oct-Nov, Feb-Mar | Harvest: 75-120 days | Kufri Jyoti, Kufri Pukhraj | Storage: 2-4°C</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌶️</div>
+        <div class="crop-info">
+          <h6>Chilli (ಮೆಣಸಿನಕಾಯಿ) — Dharwad, Belgaum</h6>
+          <p>Nursery: May-June | Transplant: June-July | Harvest: Dec-Jan | Byadagi Kaddi variety | Oleoresin: 8-12%</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌿</div>
+        <div class="crop-info">
+          <h6>Mango (ಮಾವು) — Kolar, Tumkur, Hassan</h6>
+          <p>Alphonso, Totapuri, Banganapalli | Planting: July-Aug | Fruiting: April-June | Yield: 5-8 t/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🍌</div>
+        <div class="crop-info">
+          <h6>Banana (ಬಾಳೆಕಾಯಿ) — Belgaum, Bagalkot</h6>
+          <p>Plant: June-July or Feb-March | Harvest: 10-14 months | G9, Robusta | Yield: 20-30 t/acre</p>
+        </div>
+      </div>
+      <div class="crop-row">
+        <div class="crop-icon">🌿</div>
+        <div class="crop-info">
+          <h6>Mulberry / Sericulture (ಏರುಬೆಳೆ) — Kolar, Tumkur</h6>
+          <p>Plant: Year-round | Leaves ready: 75-90 days | Silkworm rearing: 25-30 days | 4-5 crops/year</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seasonal Calendar -->
+    <div style="margin-top:24px;">
+      <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:14px;font-size:1.1rem;"><i class="bi bi-calendar3 me-2"></i>Karnataka Seasonal Calendar</h5>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+          <thead>
+            <tr style="background:#f8faf8;">
+              <th style="padding:10px 14px;text-align:left;border:1px solid var(--border);">Month</th>
+              <th style="padding:10px 14px;text-align:left;border:1px solid var(--border);">Season</th>
+              <th style="padding:10px 14px;text-align:left;border:1px solid var(--border);">Major Crops</th>
+              <th style="padding:10px 14px;text-align:left;border:1px solid var(--border);">Farm Activities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:10px 14px;border:1px solid var(--border);">Jan-Feb</td><td style="padding:10px 14px;border:1px solid var(--border);">Winter</td><td style="padding:10px 14px;border:1px solid var(--border);">Wheat, Rabi cereals, Vegetables</td><td style="padding:10px 14px;border:1px solid var(--border);">Irrigation, Top-dressing</td></tr>
+            <tr><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Mar-May</td><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Summer</td><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Zaid crops, Vegetables, Fruits</td><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Sowing, Irrigation, Harvest</td></tr>
+            <tr><td style="padding:10px 14px;border:1px solid var(--border);">Jun-Sep</td><td style="padding:10px 14px;border:1px solid var(--border);">Kharif</td><td style="padding:10px 14px;border:1px solid var(--border);">Paddy, Ragi, Groundnut, Soybean, Maize</td><td style="padding:10px 14px;border:1px solid var(--border);">Land prep, Sowing, Weeding</td></tr>
+            <tr><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Oct-Dec</td><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Rabi</td><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Wheat, Chickpea, Mustard, Ragi, Onion</td><td style="padding:10px 14px;border:1px solid var(--border);background:#f9fafb;">Sowing, Harvesting Kharif</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INSURANCE ===== -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(59,130,246,0.1);color:#3b82f6;">🛡️</div>
+      <div>
+        <div class="section-title">Crop Insurance / ಬೆಳೆ ವಿಮೆ</div>
+        <div class="section-sub">Government schemes and private insurance for Karnataka farmers — PMFBY, Weather-based, Livestock</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="ins-card ins-premium">
+        <div class="badge">Recommended</div>
+        <div class="ins-header">
+          <div class="ins-logo">🏛️</div>
+          <div>
+            <h5>PMFBY (Pradhan Mantri Fasal Bima Yojana)</h5>
+            <p>Government Crop Insurance Scheme</p>
+          </div>
+        </div>
+        <ul class="ins-benefits">
+          <li><i class="bi bi-check-circle-fill"></i>Low premium: 2% Kharif, 1.5% Rabi</li>
+          <li><i class="bi bi-check-circle-fill"></i>Covers yield loss, post-harvest loss</li>
+          <li><i class="bi bi-check-circle-fill"></i>Weather risk coverage included</li>
+          <li><i class="bi bi-check-circle-fill"></i>Apply via Karnataka APMFC portal</li>
+          <li><i class="bi bi-check-circle-fill"></i>Claim: 25-30 days processing</li>
+        </ul>
+        <button class="btn-call" onclick="showToast('PMFBY: Contact your village accountant or visit pmfby.gov.in','info')">
+          <i class="bi bi-telephone-fill"></i>Contact PMFBY Helpline
+        </button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;text-align:center;">Helpline: 011-23381092 | Toll-free: 1800-XXX-XXXX</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-header">
+          <div class="ins-logo">🔴</div>
+          <div>
+            <h5>AIC (Agriculture Insurance Company)</h5>
+            <p>Weather-Based Crop Insurance Scheme</p>
+          </div>
+        </div>
+        <ul class="ins-benefits">
+          <li><i class="bi bi-check-circle-fill"></i>Weather index-based (rainfall, temperature)</li>
+          <li><i class="bi bi-check-circle-fill"></i>No field inspection required</li>
+          <li><i class="bi bi-check-circle-fill"></i>Covers deficit/excess rainfall</li>
+          <li><i class="bi bi-check-circle-fill"></i>Available in all 30 districts</li>
+        </ul>
+        <button class="btn-call" onclick="showToast('AIC: 1800-200-5000 | www.aicofindia.org','info')">
+          <i class="bi bi-telephone-fill"></i>Call AIC Helpline
+        </button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;text-align:center;">Email: customerCare@aicofindia.org</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-header">
+          <div class="ins-logo">🟢</div>
+          <div>
+            <h5>ICICI Lombard - Farm Insurance</h5>
+            <p>Private Crop & Weather Insurance</p>
+          </div>
+        </div>
+        <ul class="ins-benefits">
+          <li><i class="bi bi-check-circle-fill"></i>Multi-peril coverage (hail, flood, drought)</li>
+          <li><i class="bi bi-check-circle-fill"></i>Mobile app claim filing</li>
+          <li><i class="bi bi-check-circle-fill"></i>Satellite-based yield estimation</li>
+          <li><i class="bi bi-check-circle-fill"></i>Quick claim settlement</li>
+        </ul>
+        <button class="btn-call" onclick="showToast('ICICI Lombard: 1800-2666 | www.icicilombard.com','info')">
+          <i class="bi bi-telephone-fill"></i>Apply via ICICI
+        </button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;text-align:center;">Mobile App: IL Farm</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-header">
+          <div class="ins-logo">🟡</div>
+          <div>
+            <h5>HDFC ERGO - Kisan Package</h5>
+            <p>Livestock & Equipment Insurance</p>
+          </div>
+        </div>
+        <ul class="ins-benefits">
+          <li><i class="bi bi-check-circle-fill"></i>Livestock: Cattle, Buffalo, Poultry</li>
+          <li><i class="bi bi-check-circle-fill"></i>Equipment breakdown coverage</li>
+          <li><i class="bi bi-check-circle-fill"></i>Personal accident for farmer</li>
+          <li><i class="bi bi-check-circle-fill"></i>Premium from ₹50/month</li>
+        </ul>
+        <button class="btn-call" onclick="showToast('HDFC ERGO: 022-61582800 | www.hdfcergo.com','info')">
+          <i class="bi bi-telephone-fill"></i>Get Quote
+        </button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;text-align:center;">WhatsApp: 86555 10800</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-header">
+          <div class="ins-logo">🔵</div>
+          <div>
+            <h5>BAIF Development Research Foundation</h5>
+            <p>Cattle & Livestock Insurance (Karnataka)</p>
+          </div>
+        </div>
+        <ul class="ins-benefits">
+          <li><i class="bi bi-check-circle-fill"></i>Cattle insurance at village level</li>
+          <li><i class="bi bi-check-circle-fill"></i>Low premiums through group policies</li>
+          <li><i class="bi bi-check-circle-fill"></i>Active in Belgaum, Dharwad, Hassan</li>
+          <li><i class="bi bi-check-circle-fill"></i>Training + Insurance package</li>
+        </ul>
+        <button class="btn-call" onclick="showToast('BAIF: 020-25280141 | Belgaum: 9876543220','info')">
+          <i class="bi bi-telephone-fill"></i>Contact BAIF Belgaum
+        </button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;text-align:center;">www.baif.org</p>
+      </div>
+      <div class="ins-card">
+        <div class="ins-header">
+          <div class="ins-logo">🟣</div>
+          <div>
+            <h5>Karnataka State farmers' Insurance</h5>
+            <p>Customized Crop Insurance Package</p>
+          </div>
+        </div>
+        <ul class="ins-benefits">
+          <li><i class="bi bi-check-circle-fill"></i>District-wise customized packages</li>
+          <li><i class="bi bi-check-circle-fill"></i>Integrated with Kisan Credit Card</li>
+          <li><i class="bi bi-check-circle-fill"></i>Co-operative bank tie-ups</li>
+          <li><i class="bi bi-check-circle-fill"></i>Local language support (Kannada)</li>
+        </ul>
+        <button class="btn-call" onclick="showToast('KSFDA: 080-22872458 | www.ksfbc.karnataka.gov.in','info')">
+          <i class="bi bi-telephone-fill"></i>Contact KSFBC
+        </button>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:10px;text-align:center;">Bengaluru: 080-22872458</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GOVERNMENT SCHEMES ===== -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(139,92,246,0.1);color:#8b5cf6;">🏛️</div>
+      <div>
+        <div class="section-title">Government Schemes / ಸರಕಾರಿ ಯೋಜನೆಗಳು</div>
+        <div class="section-sub">Central and Karnataka state government schemes for farmers</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="info-card">
+        <div class="card-top"><div class="card-icon">💰</div></div>
+        <h5>PM-KISAN (ಪಿಎಂ ಕಿಸಾನ್)</h5>
+        <p>₹6,000/year direct transfer to farmer's bank account in 3 installments of ₹2,000 each.</p>
+        <div class="card-meta"><span>✅ Income Support</span><span>📱 DBT to Account</span></div>
+        <a href="#" onclick="showToast('PM-KISAN: pmkisan.gov.in | Visit nearest CSC center','info');return false;">Apply at CSC →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top"><div class="card-icon">🚜</div></div>
+        <h5>Subsidy on Farm Equipment</h5>
+        <p>25-50% subsidy on tractors, harvesters, irrigation pumps. Contact your taluk agriculture office.</p>
+        <div class="card-meta"><span>💰 25-50% subsidy</span><span>🏢 Taluk Agri Office</span></div>
+        <a href="#" onclick="showToast('Subsidy: Contact Taluk Agriculture Officer (TAO) at your taluk office','info');return false;">Contact TAO →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top"><div class="card-icon">💧</div></div>
+        <h5>Pradhan Mantri Krishi Sinchai Yojana</h5>
+        <p>50% subsidy on drip irrigation, sprinkler systems. Per hectare grant up to ₹55,000.</p>
+        <div class="card-meta"><span>💧 Drip/Sprinkler</span><span>📱 Online Apply</span></div>
+        <a href="#" onclick="showToast('PMKSY: Visit pmksy.gov.in or contact district horticulture office','info');return false;">Apply Online →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top"><div class="card-icon">🏠</div></div>
+        <h5>GramaLakshmi Scheme (Karnataka)</h5>
+        <p>₹2,500/month to women farmers in Karnataka. SC/ST women prioritized. Apply via Bhoomi portal.</p>
+        <div class="card-meta"><span>🏠 Karnataka Only</span><span>👩 Female Farmers</span></div>
+        <a href="#" onclick="showToast('GramaLakshmi: Apply at bhoomi.karnataka.gov.in or village offices','info');return false;">Apply at Bhoomi →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top"><div class="card-icon">⚡</div></div>
+        <h5>Free Electricity for Farmers</h5>
+        <p>Free 3-phase electricity connection for agricultural pump sets. Apply at BESCOM/ MESCOM office.</p>
+        <div class="card-meta"><span>⚡ Free Power</span><span>🏢 BESCOM/MESCOM</span></div>
+        <a href="#" onclick="showToast('Free Power: Contact BESCOM (Bangalore) 080-2225 6666 / MESCOM (Mysore)','info');return false;">Contact BESCOM →</a>
+      </div>
+      <div class="info-card">
+        <div class="card-top"><div class="card-icon">🧪</div></div>
+        <h5>Soil Health Card Scheme</h5>
+        <p>Free soil testing and card with nutrient recommendations for each farm plot. 12 major + 8 micronutrients.</p>
+        <div class="card-meta"><span>🧪 Free Testing</span><span>📋 Soil Card</span></div>
+        <a href="#" onclick="showToast('Soil Health Card: Visit soilhealth.dac.gov.in or give soil sample at taluk office','info');return false;">Get Soil Card →</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CROP ADVISOR TABS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showCrop(season, btn) {
+  document.querySelectorAll('.crop-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.crop-detail').forEach(d => d.classList.remove('active'));
+  document.getElementById('crop' + season.charAt(0).toUpperCase() + season.slice(1)).classList.add('active');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// VOICE INPUT (Speech Recognition)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let recognition = null;
+let isListening = false;
+
+function startVoiceInput() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice input not supported in this browser. Please use Chrome.', 'error');
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!recognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'kn-IN'; // Kannada as primary
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    recognition.onresult = function(event) {
+      let transcript = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      document.getElementById('helpSearch').value = transcript;
+      searchHelp(transcript);
+    };
+
+    recognition.onerror = function(event) {
+      if (event.error === 'not-allowed') {
+        showToast('Microphone access denied. Please allow microphone permission.', 'error');
+      } else if (event.error === 'no-speech') {
+        showToast('No speech detected. Please speak again.', 'error');
+      }
+      stopListening();
+    };
+
+    recognition.onend = function() {
+      stopListening();
+    };
+  }
+
+  if (isListening) {
+    recognition.stop();
+    stopListening();
+  } else {
+    isListening = true;
+    document.getElementById('voiceBtn').classList.add('listening');
+    document.getElementById('voiceIcon').className = 'bi bi-mic-fill';
+    document.getElementById('voiceLabel').textContent = 'Listening...';
+    showToast('Speaking in Kannada (ಕನ್ನಡ)...', 'info', 2000);
+    recognition.lang = 'kn-IN'; // Kannada
+    recognition.start();
+  }
+}
+
+function stopListening() {
+  isListening = false;
+  document.getElementById('voiceBtn').classList.remove('listening');
+  document.getElementById('voiceIcon').className = 'bi bi-mic-fill';
+  document.getElementById('voiceLabel').textContent = 'Speak';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SEARCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function searchHelp(query) {
+  query = query.toLowerCase().trim();
+  if (!query) return;
+
+  const keywords = {
+    wheat: ['wheat', 'godhi', 'ಗೋಧಿ'], ragi: ['ragi', 'ರಾಗಿ', 'finger millet'],
+    paddy: ['paddy', 'rice', 'akki', 'ಅಕ್ಕಿ', 'rice'], groundnut: ['groundnut', 'ellu', 'ಎಳ್ಗೆಹಣ್ಣು'],
+    urea: ['urea', 'ಯೂರಿಯ', 'nitrogen'], dap: ['dap', 'phosphate', 'ಡಿಏಪಿ'],
+    insurance: ['insurance', 'bime', 'ವಿಮೆ'], pmkisan: ['pmkisan', 'pm-kisan', 'ಪಿಎಂ ಕಿಸಾನ್'],
+    subsidy: ['subsidy', 'ಸಬ್ಸಿಡಿ', 'grant'], irrigation: ['irrigation', 'ನೀರಾವರಿ', 'drip'],
+    fertilizer: ['fertilizer', 'ರಾಸಾಯನಿಕ', 'npk']
+  };
+
+  let found = false;
+  for (const [topic, terms] of Object.entries(keywords)) {
+    if (terms.some(t => query.includes(t))) {
+      found = true;
+      showToast(`Found: ${topic.charAt(0).toUpperCase() + topic.slice(1)} related information below`, 'success', 3000);
+
+      // Auto-click relevant tab
+      if (['urea', 'dap', 'fertilizer'].some(t => query.includes(t))) {
+        showToast('Scroll to Fertilizers section above', 'info', 3000);
+      } else if (['pmkisan', 'subsidy', 'insurance'].some(t => query.includes(t))) {
+        showToast('Scroll to Insurance or Government Schemes section below', 'info', 3000);
+      } else if (['wheat', 'ragi', 'paddy', 'groundnut'].some(t => query.includes(t))) {
+        showToast('Scroll to Crop Advisor section for crop details', 'info', 3000);
+      }
+      break;
+    }
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TOAST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showToast(msg, type = 'success') {
+  const colors = { success: 'var(--green-mid)', error: '#ef4444', warning: '#f59e0b', info: '#3b82f6' };
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  t.innerHTML = `<i class="bi bi-info-circle-fill" style="color:${colors[type]};font-size:1rem;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+</script>
+</body>
+</html>

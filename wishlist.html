@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Wishlist — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f4f6f4;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:14px 0;position:sticky;top:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,0.25);}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .nav-link{color:rgba(255,255,255,0.82)!important;font-weight:500;font-size:0.9rem;}
+    .page-header{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);padding:44px 0 36px;position:relative;overflow:hidden;}
+    .page-header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:40px;background:#f4f6f4;clip-path:ellipse(55% 100% at 50% 100%);}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--white);margin-bottom:6px;}
+    .page-header p{color:rgba(255,255,255,0.7);font-size:0.95rem;}
+    .wishlist-card{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;transition:all 0.3s;margin-bottom:14px;}
+    .wishlist-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(26,58,42,0.1);}
+    .wish-img{height:120px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;}
+    .wish-status{position:absolute;top:8px;right:8px;font-size:0.68rem;font-weight:700;padding:3px 10px;border-radius:100px;}
+    .wish-status.available{background:var(--green-light);color:white;}
+    .wish-status.booked{background:#ef4444;color:white;}
+    .wish-body{padding:16px 18px;}
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <nav aria-label="breadcrumb" style="margin-bottom:12px;">
+      <ol class="breadcrumb" style="background:none;padding:0;margin:0;">
+        <li class="breadcrumb-item"><a href="../index.html" style="color:var(--amber);text-decoration:none;font-size:0.85rem;">Home</a></li>
+        <li class="breadcrumb-item"><a href="dashboard.html" style="color:var(--amber);text-decoration:none;font-size:0.85rem;">Dashboard</a></li>
+        <li class="breadcrumb-item active" style="color:rgba(255,255,255,0.6);font-size:0.85rem;">Wishlist</li>
+      </ol>
+    </nav>
+    <h1>My Wishlist</h1>
+    <p>Saved equipment — book when you need them</p>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div id="wishlistContainer">
+    <!-- Populated by JS -->
+  </div>
+  <div id="emptyWishlist" style="display:none;text-align:center;padding:60px 20px;">
+    <div style="font-size:5rem;margin-bottom:16px;">💚</div>
+    <h4 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:10px;">No saved items yet</h4>
+    <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:20px;">Browse equipment and tap the heart icon to save them here.</p>
+    <a href="equipment.html" style="background:var(--green-mid);color:white;border:none;border-radius:8px;padding:11px 24px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;"><i class="bi bi-search"></i>Browse Equipment</a>
+  </div>
+</div>
+
+<script>
+const WISHLIST_ITEMS = [
+  { id:1, name:'Mahindra Tractor 45HP', emoji:'🚜', district:'Belgaum', price:1200, rating:4.8, reviews:32, available:true, owner:'Vijay Shinde' },
+  { id:2, name:'Rotary Tiller Heavy Duty', emoji:'⚙️', district:'Dharwad', price:650, rating:4.5, reviews:18, available:true, owner:'Anand Kulkarni' },
+  { id:3, name:'Power Sprayer 16L', emoji:'💨', district:'Bijapur', price:350, rating:4.6, reviews:23, available:true, owner:'Mohan Desai' },
+  { id:4, name:'Combined Harvester 2024', emoji:'🌾', district:'Gadag', price:3500, rating:4.9, reviews:47, available:false, owner:'Ravi Hegde' },
+  { id:5, name:'Drip Irrigation Kit', emoji:'💧', district:'Hubli', price:400, rating:4.3, reviews:11, available:true, owner:'Suresh Patil' },
+];
+
+function renderWishlist() {
+  const container = document.getElementById('wishlistContainer');
+  const empty = document.getElementById('emptyWishlist');
+  if (!WISHLIST_ITEMS.length) { container.style.display='none'; empty.style.display='block'; return; }
+  empty.style.display='none';
+  container.innerHTML = `<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">${WISHLIST_ITEMS.length} items saved</p>
+  </div>` + WISHLIST_ITEMS.map(item => `
+    <div class="wishlist-card">
+      <div style="display:flex;gap:0;">
+        <div class="wish-img" style="width:140px;flex-shrink:0;">
+          ${item.emoji}
+          <span class="wish-status ${item.available ? 'available' : 'booked'}">${item.available ? 'Available' : 'Booked'}</span>
+        </div>
+        <div class="wish-body" style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <strong style="font-size:1rem;color:var(--text-dark);">${item.name}</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;"><i class="bi bi-geo-alt me-1"></i>${item.district} • ${item.owner}</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;"><span style="color:var(--amber);">★</span> ${item.rating} (${item.reviews} reviews)</div>
+            </div>
+            <button onclick="removeItem(${item.id})" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:1.1rem;padding:4px;" title="Remove">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;">
+            <div style="font-size:1.15rem;font-weight:700;color:var(--green-mid);">₹${item.price}<span style="font-size:0.78rem;font-weight:400;color:var(--text-muted);">/day</span></div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="removeItem(${item.id})" style="background:transparent;color:var(--text-muted);border:1.5px solid var(--border);border-radius:7px;padding:7px 14px;font-size:0.82rem;font-weight:600;cursor:pointer;">Remove</button>
+              ${item.available
+                ? `<a href="equipment-detail.html?id=${item.id}" style="background:var(--green-mid);color:white;border:none;border-radius:7px;padding:7px 14px;font-size:0.82rem;font-weight:600;text-decoration:none;">Book Now</a>`
+                : `<button onclick="showToast('This equipment is booked. We\'ll notify you when it\'s available.','info',4000)" style="background:#f3f4f6;color:var(--text-muted);border:1.5px solid var(--border);border-radius:7px;padding:7px 14px;font-size:0.82rem;font-weight:600;cursor:pointer;">Notify Me</button>`
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeItem(id) {
+  const idx = WISHLIST_ITEMS.findIndex(i=>i.id===id);
+  if (idx>-1) { WISHLIST_ITEMS.splice(idx,1); renderWishlist(); showToast('Removed from wishlist','info',2000); }
+}
+
+function showToast(msg, type='success', duration=4000) {
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),duration);
+}
+
+renderWishlist();
+</script>
+</body>
+</html>

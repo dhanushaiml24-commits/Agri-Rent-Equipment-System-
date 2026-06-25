@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rental History — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;--sidebar-w:250px;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f4f1;color:var(--text-dark);display:flex;min-height:100vh;}
+    .dash-sidebar{width:var(--sidebar-w);background:var(--green-dark);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .sidebar-brand .logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber);}
+    .sidebar-brand .logo span{color:var(--green-light);}
+    .sidebar-brand .role-badge{display:inline-block;background:rgba(82,183,136,0.2);color:var(--green-light);font-size:0.72rem;font-weight:600;padding:3px 10px;border-radius:100px;margin-top:6px;letter-spacing:0.5px;}
+    .nav-section{padding:16px 14px 6px;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+    .sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 18px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.9rem;font-weight:500;border-radius:8px;margin:2px 10px;transition:all 0.2s;position:relative;}
+    .sidebar-link i{font-size:1rem;width:18px;text-align:center;}
+    .sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,0.1);color:white;}
+    .sidebar-link.active{background:rgba(82,183,136,0.2);color:var(--green-light);}
+    .sidebar-link.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--green-light);border-radius:0 2px 2px 0;}
+    .logout-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);font-size:1rem;transition:color 0.2s;padding:4px;}
+    .logout-btn:hover{color:#ef4444;}
+    .dash-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+    .topbar h5{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--green-dark);margin:0;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:36px;height:36px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:1rem;position:relative;transition:all 0.2s;}
+    .notif-btn:hover{border-color:var(--green-mid);color:var(--green-mid);}
+    .dash-content{flex:1;overflow-y:auto;padding:26px 28px;}
+    .mobile-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:1.4rem;color:var(--green-dark);}
+    /* Page Header */
+    .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:16px;}
+    .page-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--green-dark);display:flex;align-items:center;gap:10px;}
+    .page-title i{color:var(--green-mid);}
+    .header-actions{display:flex;gap:10px;}
+    .btn-export{background:var(--white);border:1.5px solid var(--border);color:var(--text-dark);padding:8px 16px;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s;}
+    .btn-export:hover{border-color:var(--green-mid);color:var(--green-mid);}
+    /* Stats Cards */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+    .stat-card{background:var(--white);border-radius:12px;padding:20px;border:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+    .stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+    .stat-content h4{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text-dark);margin:0;}
+    .stat-content p{font-size:0.82rem;color:var(--text-muted);margin:0;}
+    /* Filter Bar */
+    .filter-bar{background:var(--white);border-radius:12px;padding:16px 20px;border:1px solid var(--border);margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+    .filter-bar select,.filter-bar input{padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;background:white;}
+    .filter-bar select:focus,.filter-bar input:focus{border-color:var(--green-mid);}
+    .filter-bar input{width:180px;}
+    /* Table */
+    .table-container{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+    .data-table{width:100%;border-collapse:collapse;}
+    .data-table th{background:#f8faf8;padding:14px 18px;text-align:left;font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+    .data-table td{padding:16px 18px;font-size:0.9rem;color:var(--text-dark);border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+    .data-table tr:last-child td{border-bottom:none;}
+    .data-table tr:hover td{background:#fafcfa;}
+    .equip-cell{display:flex;align-items:center;gap:12px;}
+    .equip-thumb{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+    .equip-info strong{display:block;font-size:0.9rem;color:var(--text-dark);}
+    .equip-info span{font-size:0.8rem;color:var(--text-muted);}
+    .farmer-cell{display:flex;align-items:center;gap:10px;}
+    .farmer-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-light));display:flex;align-items:justify-content:center;font-size:0.75rem;font-weight:700;color:var(--green-dark);}
+    .farmer-name{font-weight:600;font-size:0.88rem;}
+    .farmer-phone{font-size:0.78rem;color:var(--text-muted);}
+    .status-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:100px;font-size:0.75rem;font-weight:700;}
+    .status-completed{background:rgba(82,183,136,0.15);color:#15803d;}
+    .status-active{background:rgba(59,130,246,0.12);color:#1d4ed8;}
+    .status-pending{background:rgba(233,168,36,0.15);color:#b45309;}
+    .status-cancelled{background:rgba(239,68,68,0.12);color:#b91c1c;}
+    .amount{font-weight:700;font-size:0.95rem;}
+    .amount.positive{color:var(--green-mid);}
+    .amount.negative{color:var(--text-dark);}
+    .action-btn{background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:6px;font-size:0.9rem;transition:background 0.2s;color:var(--text-muted);}
+    .action-btn:hover{background:#f3f4f6;color:var(--green-mid);}
+    /* Pagination */
+    .pagination{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-top:1px solid var(--border);flex-wrap:wrap;gap:12px;}
+    .pagination-info{font-size:0.85rem;color:var(--text-muted);}
+    .pagination-buttons{display:flex;gap:6px;}
+    .page-btn{padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;background:white;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+    .page-btn:hover,.page-btn.active{border-color:var(--green-mid);background:var(--green-mid);color:white;}
+    .page-btn:disabled{opacity:0.5;cursor:not-allowed;}
+    /* Empty State */
+    .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);}
+    .empty-state i{font-size:3.5rem;display:block;margin-bottom:16px;color:var(--border);}
+    .empty-state h5{font-family:'Playfair Display',serif;color:var(--text-dark);margin-bottom:8px;}
+    /* Toast */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:900px){
+      .dash-sidebar{display:none;position:fixed;z-index:2000;height:100%;width:260px;}
+      .dash-sidebar.open{display:flex;}
+      .mobile-menu-btn{display:block;}
+      .dash-content{padding:18px 16px;}
+      .topbar{padding:12px 16px;}
+      .filter-bar{flex-direction:column;align-items:stretch;}
+      .filter-bar input{width:100%;}
+      .data-table{font-size:0.85rem;}
+      .data-table th,.data-table td{padding:10px 12px;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<aside class="dash-sidebar" id="dashSidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Kisan<span>Yantra</span></div>
+    <div class="role-badge" id="roleBadge">🌾 Farmer Account</div>
+  </div>
+  <div class="nav-section">Main</div>
+  <a href="dashboard.html" class="sidebar-link"><i class="bi bi-speedometer2"></i>Dashboard</a>
+  <a href="equipment.html" class="sidebar-link"><i class="bi bi-grid-3x3-gap"></i>Browse Equipment</a>
+  <div class="nav-section">My Activity</div>
+  <a href="#bookings" class="sidebar-link" onclick="if(parent.window)parent.window.location='dashboard.html#bookings';else window.location='dashboard.html#bookings';return false;"><i class="bi bi-calendar-check"></i>My Bookings</a>
+  <a href="rental-history.html" class="sidebar-link active"><i class="bi bi-clock-history"></i>Rental History</a>
+  <a href="wishlist.html" class="sidebar-link"><i class="bi bi-heart"></i>Wishlist</a>
+  <a href="cart.html" class="sidebar-link"><i class="bi bi-cart3"></i>Cart</a>
+  <a href="notifications.html" class="sidebar-link"><i class="bi bi-bell"></i>Notifications</a>
+  <div class="nav-section">Account</div>
+  <a href="profile.html" class="sidebar-link"><i class="bi bi-person-circle"></i>My Profile</a>
+  <a href="settings.html" class="sidebar-link"><i class="bi bi-gear"></i>Settings</a>
+  <a href="farmer-help.html" class="sidebar-link"><i class="bi bi-life-preserver"></i>Farmer Help</a>
+  <a href="#" class="sidebar-link" id="addEquipLink" onclick="showAddEquipment()" style="display:none;"><i class="bi bi-plus-circle"></i>Add Equipment</a>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-light));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:var(--green-dark);flex-shrink:0;">RS</div>
+    <div class="user-info">
+      <strong id="sidebarName" style="color:white;font-size:0.88rem;display:block;">Ramesh Shinde</strong>
+      <span id="sidebarEmail" style="color:rgba(255,255,255,0.5);font-size:0.75rem;">ramesh@email.com</span>
+    </div>
+    <button class="logout-btn" title="Logout" onclick="confirmLogout()"><i class="bi bi-box-arrow-right"></i></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="dash-main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-14">
+      <button class="mobile-menu-btn d-lg-none" onclick="document.getElementById('dashSidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <h5><i class="bi bi-clock-history me-2" style="color:var(--green-mid);"></i>Rental History</h5>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="showToast('No new notifications.','info',2000)">
+        <i class="bi bi-bell"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="dash-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-title">
+        <i class="bi bi-clock-history"></i>
+        My Rental History
+      </div>
+      <div class="header-actions">
+        <button class="btn-export" onclick="exportHistory()"><i class="bi bi-download"></i>Export</button>
+        <button class="btn-export" onclick="printHistory()"><i class="bi bi-printer"></i>Print</button>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(82,183,136,0.12);color:var(--green-mid);"><i class="bi bi-cash-stack"></i></div>
+        <div class="stat-content">
+          <h4 id="totalEarnings">₹1.2L</h4>
+          <p>Total Earnings</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.12);color:#3b82f6;"><i class="bi bi-calendar-check"></i></div>
+        <div class="stat-content">
+          <h4 id="totalRentals">28</h4>
+          <p>Total Rentals</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(233,168,36,0.12);color:var(--amber);"><i class="bi bi-hourglass-split"></i></div>
+        <div class="stat-content">
+          <h4 id="activeRentals">3</h4>
+          <p>Active Now</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.1);color:#ef4444;"><i class="bi bi-star"></i></div>
+        <div class="stat-content">
+          <h4>4.9</h4>
+          <p>Avg Rating</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="Search by equipment or farmer..." oninput="filterTable()">
+      <select id="statusFilter" onchange="filterTable()">
+        <option value="all">All Status</option>
+        <option value="completed">Completed</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select id="equipFilter" onchange="filterTable()">
+        <option value="all">All Equipment</option>
+        <option value="Tractor">Tractor</option>
+        <option value="Harvester">Harvester</option>
+        <option value="Tiller">Tiller</option>
+        <option value="Sprayer">Sprayer</option>
+      </select>
+      <select id="dateFilter" onchange="filterTable()">
+        <option value="all">All Time</option>
+        <option value="7">Last 7 Days</option>
+        <option value="30">Last 30 Days</option>
+        <option value="90">Last 90 Days</option>
+        <option value="2024">2024</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Equipment</th>
+            <th>Farmer</th>
+            <th>Period</th>
+            <th>Days</th>
+            <th>Earnings</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rentalTableBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <i class="bi bi-inbox"></i>
+        <h5>No rentals found</h5>
+        <p>Try adjusting your filters or check back later.</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <div class="pagination-info">Showing <span id="showingFrom">1</span>-<span id="showingTo">10</span> of <span id="totalItems">28</span> rentals</div>
+      <div class="pagination-buttons">
+        <button class="page-btn" onclick="changePage(-1)" id="prevBtn">← Prev</button>
+        <button class="page-btn active" onclick="goToPage(1)">1</button>
+        <button class="page-btn" onclick="goToPage(2)">2</button>
+        <button class="page-btn" onclick="goToPage(3)">3</button>
+        <button class="page-btn" onclick="changePage(1)" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Rental data (from equipment you've listed)
+const RENTAL_DATA = [
+  { id:'KY-R-0028', equip:'Mahindra Tractor 45HP', emoji:'🚜', farmer:'Anand Kulkarni', phone:'+91 98765 11111', start:'2024-04-20', end:'2024-04-23', days:4, earnings:'₹5,280', status:'completed' },
+  { id:'KY-R-0027', equip:'Rotary Tiller', emoji:'⚙️', farmer:'Priya Desai', phone:'+91 98765 22222', start:'2024-04-18', end:'2024-04-20', days:3, earnings:'₹2,145', status:'completed' },
+  { id:'KY-R-0026', equip:'Drip Irrigation Kit', emoji:'💧', farmer:'Mahesh Patil', phone:'+91 98765 33333', start:'2024-04-15', end:'2024-04-22', days:8, earnings:'₹3,520', status:'active' },
+  { id:'KY-R-0025', equip:'Mahindra Tractor 45HP', emoji:'🚜', farmer:'Suresh Nair', phone:'+91 98765 44444', start:'2024-04-10', end:'2024-04-12', days:3, earnings:'₹3,960', status:'completed' },
+  { id:'KY-R-0024', equip:'Combined Harvester', emoji:'🌾', farmer:'Ravi Menon', phone:'+91 98765 55555', start:'2024-04-08', end:'2024-04-10', days:3, earnings:'₹12,000', status:'completed' },
+  { id:'KY-R-0023', equip:'Power Sprayer', emoji:'💨', farmer:'Lakshmi Rao', phone:'+91 98765 66666', start:'2024-04-05', end:'2024-04-06', days:2, earnings:'₹840', status:'completed' },
+  { id:'KY-R-0022', equip:'Rotary Tiller', emoji:'⚙️', farmer:'Vijay Kumar', phone:'+91 98765 77777', start:'2024-04-01', end:'2024-04-03', days:3, earnings:'₹2,145', status:'cancelled' },
+  { id:'KY-R-0021', equip:'Drip Irrigation Kit', emoji:'💧', farmer:'Geeta Singh', phone:'+91 98765 88888', start:'2024-03-28', end:'2024-04-05', days:9, earnings:'₹3,960', status:'completed' },
+  { id:'KY-R-0020', equip:'Mahindra Tractor 45HP', emoji:'🚜', farmer:'Deepak Reddy', phone:'+91 98765 99999', start:'2024-03-25', end:'2024-03-28', days:4, earnings:'₹5,280', status:'completed' },
+  { id:'KY-R-0019', equip:'Boom Sprayer', emoji:'💨', farmer:'Sunita Devi', phone:'+91 98765 10101', start:'2024-03-22', end:'2024-03-23', days:2, earnings:'₹1,200', status:'completed' },
+];
+
+let currentPage = 1;
+const itemsPerPage = 10;
+
+window.onload = function() {
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || 'null');
+  if (!user) {
+    showToast('Please login to view rental history.', 'warning');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+    return;
+  }
+
+  // Update sidebar
+  const name = user.name || 'Ramesh Shinde';
+  const email = user.email || 'ramesh@email.com';
+  document.getElementById('sidebarName').textContent = name;
+  document.getElementById('sidebarEmail').textContent = email;
+  document.getElementById('sidebarAvatar').textContent = user.avatar || name.split(' ').map(n=>n[0]).join('').toUpperCase();
+  document.getElementById('roleBadge').textContent = user.role === 'owner' ? '🔧 Owner Account' : '🌾 Farmer Account';
+
+  // For farmer - show message they're not an owner
+  if (user.role !== 'owner') {
+    showToast('Rental History shows equipment you\'ve rented OUT. Browse bookings for equipment you\'ve rented.', 'info', 6000);
+    // Still show for demo
+  }
+
+  renderTable(RENTAL_DATA);
+};
+
+function renderTable(data) {
+  const tbody = document.getElementById('rentalTableBody');
+  const empty = document.getElementById('emptyState');
+
+  if (!data.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  const start = (currentPage - 1) * itemsPerPage;
+  const end = start + itemsPerPage;
+  const pageData = data.slice(start, end);
+
+  document.getElementById('showingFrom').textContent = start + 1;
+  document.getElementById('showingTo').textContent = Math.min(end, data.length);
+  document.getElementById('totalItems').textContent = data.length;
+
+  tbody.innerHTML = pageData.map(r => `
+    <tr>
+      <td>
+        <div class="equip-cell">
+          <div class="equip-thumb">${r.emoji}</div>
+          <div class="equip-info">
+            <strong>${r.equip}</strong>
+            <span>ID: ${r.id}</span>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="farmer-cell">
+          <div class="farmer-avatar">${r.farmer.split(' ').map(n=>n[0]).join('')}</div>
+          <div>
+            <div class="farmer-name">${r.farmer}</div>
+            <div class="farmer-phone">${r.phone}</div>
+          </div>
+        </div>
+      </td>
+      <td>${r.start} → ${r.end}</td>
+      <td>${r.days}</td>
+      <td class="amount positive">${r.earnings}</td>
+      <td>${statusBadge(r.status)}</td>
+      <td>
+        <button class="action-btn" title="View Details" onclick="viewDetail('${r.id}')"><i class="bi bi-eye"></i></button>
+        <button class="action-btn" title="Contact Farmer" onclick="contactFarmer('${r.farmer}')"><i class="bi bi-chat-dots"></i></button>
+        <button class="action-btn" title="Generate Invoice" onclick="generateInvoice('${r.id}')"><i class="bi bi-receipt"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function statusBadge(status) {
+  const map = {
+    completed: `<span class="status-badge status-completed"><i class="bi bi-check-circle"></i> Completed</span>`,
+    active: `<span class="status-badge status-active"><i class="bi bi-play-circle"></i> Active</span>`,
+    pending: `<span class="status-badge status-pending"><i class="bi bi-clock"></i> Pending</span>`,
+    cancelled: `<span class="status-badge status-cancelled"><i class="bi bi-x-circle"></i> Cancelled</span>`,
+  };
+  return map[status] || status;
+}
+
+function filterTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const equip = document.getElementById('equipFilter').value;
+  const date = document.getElementById('dateFilter').value;
+
+  let filtered = RENTAL_DATA.filter(r => {
+    const matchSearch = r.equip.toLowerCase().includes(search) || r.farmer.toLowerCase().includes(search);
+    const matchStatus = status === 'all' || r.status === status;
+    const matchEquip = equip === 'all' || r.equip.includes(equip);
+    return matchSearch && matchStatus && matchEquip;
+  });
+
+  // Date filter
+  if (date !== 'all') {
+    const now = new Date();
+    const cutoff = new Date();
+    if (date === '7') cutoff.setDate(now.getDate() - 7);
+    else if (date === '30') cutoff.setDate(now.getDate() - 30);
+    else if (date === '90') cutoff.setDate(now.getDate() - 90);
+    else if (date === '2024') cutoff.setFullYear(2024, 0, 1);
+
+    filtered = filtered.filter(r => new Date(r.start) >= cutoff);
+  }
+
+  currentPage = 1;
+  renderTable(filtered);
+}
+
+function changePage(dir) {
+  currentPage += dir;
+  filterTable();
+}
+
+function goToPage(page) {
+  currentPage = page;
+  filterTable();
+}
+
+function viewDetail(id) {
+  showToast('Viewing rental details for ' + id, 'info', 2000);
+}
+
+function contactFarmer(name) {
+  showToast('Opening chat with ' + name + '...', 'info', 2000);
+}
+
+function generateInvoice(id) {
+  showToast('Generating invoice for ' + id + '...', 'info', 2000);
+}
+
+function exportHistory() {
+  showToast('Exporting rental history to CSV...', 'info', 2000);
+}
+
+function printHistory() {
+  showToast('Preparing print view...', 'info', 2000);
+}
+
+function showAddEquipment() {
+  showToast('Use the dashboard to add equipment!', 'info', 2000);
+  window.location.href = 'dashboard.html';
+}
+
+function confirmLogout() {
+  if (confirm('Are you sure you want to sign out?')) {
+    localStorage.removeItem('ky_user');
+    localStorage.removeItem('ky_token');
+    sessionStorage.removeItem('ky_user');
+    sessionStorage.removeItem('ky_token');
+    showToast('Signed out successfully.', 'info', 2000);
+    setTimeout(() => window.location.href = 'login.html', 1200);
+  }
+}
+
+function showToast(msg, type='success', duration=4000) {
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),duration);
+}
+</script>
+</body>
+</html>

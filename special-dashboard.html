@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farmer Dashboard — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;--sidebar-w:250px;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f4f1;color:var(--text-dark);display:flex;min-height:100vh;}
+    .dash-sidebar{width:var(--sidebar-w);background:var(--green-dark);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .sidebar-brand .logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber);}
+    .sidebar-brand .logo span{color:var(--green-light);}
+    .sidebar-brand .role-badge{display:inline-block;background:rgba(82,183,136,0.2);color:var(--green-light);font-size:0.72rem;font-weight:600;padding:3px 10px;border-radius:100px;margin-top:6px;letter-spacing:0.5px;}
+    .nav-section{padding:16px 14px 6px;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+    .sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 18px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.9rem;font-weight:500;border-radius:8px;margin:2px 10px;transition:all 0.2s;position:relative;}
+    .sidebar-link i{font-size:1rem;width:18px;text-align:center;}
+    .sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,0.1);color:white;}
+    .sidebar-link.active{background:rgba(82,183,136,0.2);color:var(--green-light);}
+    .sidebar-link.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--green-light);border-radius:0 2px 2px 0;}
+    .sidebar-link.bookings-active{background:rgba(239,68,68,0.15)!important;color:#ef4444!important;}
+    .sidebar-link.bookings-active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:#ef4444;border-radius:0 2px 2px 0;}
+    .sidebar-link.feature-active{background:rgba(233,168,36,0.15)!important;color:var(--amber)!important;}
+    .sidebar-link.feature-active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--amber);border-radius:0 2px 2px 0;}
+    .badge-pill{background:var(--amber);color:var(--green-dark);font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto;}
+    .notif-pill{background:#ef4444;color:white;font-size:0.7rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto;animation:pulse 2s infinite;}
+    .sidebar-user{margin-top:auto;padding:18px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:12px;}
+    .user-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-light));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:var(--green-dark);flex-shrink:0;}
+    .user-info strong{color:white;font-size:0.88rem;display:block;}
+    .user-info span{color:rgba(255,255,255,0.5);font-size:0.75rem;}
+    .dash-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+    .topbar h5{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--green-dark);margin:0;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:36px;height:36px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:1rem;position:relative;transition:all 0.2s;}
+    .notif-btn:hover{border-color:var(--green-mid);color:var(--green-mid);}
+    .dash-content{flex:1;overflow-y:auto;padding:26px 28px;}
+    .mobile-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:1.4rem;color:var(--green-dark);}
+
+    /* Feature Cards */
+    .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px;}
+    .feature-card{background:var(--white);border-radius:16px;padding:24px;border:1px solid var(--border);transition:all 0.3s;cursor:pointer;position:relative;overflow:hidden;}
+    .feature-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(26,58,42,0.12);border-color:var(--green-light);}
+    .feature-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:16px;}
+    .feature-icon.weather{background:linear-gradient(135deg,#60a5fa,#3b82f6);color:white;}
+    .feature-icon.scheme{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:white;}
+    .feature-icon.mandi{background:linear-gradient(135deg,#34d399,#059669);color:white;}
+    .feature-icon.crop{background:linear-gradient(135deg,#a78bfa,#8b5cf6);color:white;}
+    .feature-icon.solar{background:linear-gradient(135deg,#fcd34d,#eab308);color:white;}
+    .feature-icon.group{background:linear-gradient(135deg,#f472b6,#db2777);color:white;}
+    .feature-icon.route{background:linear-gradient(135deg,#38bdf8,#0284c7);color:white;}
+    .feature-icon.insurance{background:linear-gradient(135deg,#2dd4bf,#0d9488);color:white;}
+    .feature-card h5{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--green-dark);margin-bottom:8px;}
+    .feature-card p{font-size:0.85rem;color:var(--text-muted);margin:0;line-height:1.5;}
+    .feature-badge{position:absolute;top:12px;right:12px;background:var(--amber);color:white;font-size:0.65rem;font-weight:700;padding:3px 8px;border-radius:100px;}
+
+    /* Weather Widget */
+    .weather-widget{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:16px;padding:24px;color:white;margin-bottom:24px;}
+    .weather-main{display:flex;align-items:center;gap:24px;margin-bottom:20px;}
+    .weather-icon{font-size:4rem;}
+    .weather-temp{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;}
+    .weather-desc{font-size:1rem;opacity:0.8;}
+    .weather-suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+    .suggestion-card{background:rgba(255,255,255,0.15);border-radius:12px;padding:14px;backdrop-filter:blur(10px);}
+    .suggestion-card.avoid{border:2px solid #ef4444;}
+    .suggestion-card.suggest{border:2px solid var(--green-light);}
+    .suggestion-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+    .suggestion-card.avoid .suggestion-label{color:#ef4444;}
+    .suggestion-card.suggest .suggestion-label{color:var(--green-light);}
+    .suggestion-text{font-size:0.88rem;line-height:1.4;}
+
+    /* Section Cards */
+    .section-card{background:var(--white);border-radius:16px;padding:24px;border:1px solid var(--border);margin-bottom:24px;}
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+    .section-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--green-dark);display:flex;align-items:center;gap:10px;}
+    .section-title i{color:var(--green-mid);}
+
+    /* Crop Calendar */
+    .season-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+    .season-tab{padding:8px 18px;border-radius:20px;border:1.5px solid var(--border);background:white;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;}
+    .season-tab:hover,.season-tab.active{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .crop-season{display:none;padding:16px;background:#f0fdf4;border-radius:12px;border:1px solid var(--green-light);}
+    .crop-season.active{display:block;}
+    .crop-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(82,183,136,0.2);}
+    .crop-item:last-child{border-bottom:none;}
+    .crop-icon{font-size:1.5rem;}
+    .crop-info h6{font-weight:600;color:var(--green-dark);margin:0 0 2px;}
+    .crop-info p{font-size:0.8rem;color:var(--text-muted);margin:0;}
+
+    /* Schemes */
+    .scheme-card{display:flex;gap:16px;padding:16px;background:#f9fafb;border-radius:12px;margin-bottom:12px;border:1px solid var(--border);transition:all 0.2s;}
+    .scheme-card:hover{border-color:var(--green-light);}
+    .scheme-logo{width:50px;height:50px;border-radius:10px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:white;flex-shrink:0;}
+    .scheme-info{flex:1;}
+    .scheme-info h6{font-weight:700;color:var(--green-dark);margin:0 0 4px;}
+    .scheme-info p{font-size:0.82rem;color:var(--text-muted);margin:0 0 6px;}
+    .scheme-benefit{background:rgba(45,106,79,0.1);color:var(--green-mid);padding:3px 10px;border-radius:6px;font-size:0.78rem;font-weight:600;display:inline-block;}
+
+    /* Mandi Prices */
+    .mandi-table{width:100%;border-collapse:collapse;}
+    .mandi-table th{text-align:left;padding:10px 12px;font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--border);}
+    .mandi-table td{padding:12px;font-size:0.9rem;border-bottom:1px solid var(--border);}
+    .mandi-table tr:hover{background:#f9fafb;}
+    .trend-up{color:#059669;font-weight:600;}
+    .trend-down{color:#dc2626;font-weight:600;}
+    .trend-stable{color:var(--text-muted);}
+
+    /* Group Booking */
+    .group-progress{background:#f3f4f6;border-radius:12px;padding:16px;margin-bottom:16px;}
+    .progress-bar{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin-bottom:8px;}
+    .progress-fill{height:100%;background:var(--green-mid);border-radius:6px;transition:width 0.3s;}
+    .group-count{font-size:0.88rem;color:var(--text-muted);}
+
+    /* Solar Section */
+    .solar-badge{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;padding:4px 12px;border-radius:100px;font-size:0.75rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+
+    /* Route Sharing */
+    .route-card{display:flex;align-items:center;gap:16px;padding:14px;background:#f9fafb;border-radius:10px;margin-bottom:10px;border:1px solid var(--border);}
+    .route-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+    .route-info{flex:1;}
+    .route-path{display:flex;align-items:center;gap:8px;font-size:0.88rem;}
+    .route-arrow{color:var(--green-mid);}
+
+    /* Insurance */
+    .insurance-quote{background:linear-gradient(135deg,#f0fdf4,#d1fae5);border-radius:12px;padding:20px;text-align:center;border:1px solid var(--green-light);}
+    .insurance-amount{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--green-mid);}
+
+    /* Stats */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+    .stat-card{background:var(--white);border-radius:14px;padding:18px;border:1px solid var(--border);}
+    .stat-label{font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+    .stat-value{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--green-dark);}
+    .stat-sub{font-size:0.75rem;color:var(--green-mid);margin-top:4px;}
+
+    /* View More Button */
+    .btn-view-more{background:var(--white);color:var(--green-mid);border:1.5px solid var(--green-mid);border-radius:8px;padding:8px 18px;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;}
+    .btn-view-more:hover{background:var(--green-mid);color:white;}
+
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+    /* Responsive */
+    @media(max-width:900px){.dash-sidebar{display:none;position:fixed;z-index:2000;height:100%;width:260px;}.dash-sidebar.open{display:flex;}.mobile-menu-btn{display:block;}.dash-content{padding:18px 16px;}.feature-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<aside class="dash-sidebar" id="dashSidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Kisan<span>Yantra</span></div>
+    <div class="role-badge">Farmer Account</div>
+  </div>
+
+  <a href="dashboard.html" class="sidebar-link active"><i class="bi bi-speedometer2"></i>Dashboard</a>
+  <a href="equipment.html" class="sidebar-link"><i class="bi bi-grid-3x3-gap"></i>Browse Equipment</a>
+
+  <div class="nav-section">My Activity</div>
+  <a href="#bookings" class="sidebar-link bookings-active" onclick="scrollToSection('bookingsSection');return false;">
+    <i class="bi bi-calendar-check"></i>My Bookings <span class="badge-pill" id="activeBookingCount">3</span>
+  </a>
+  <a href="wishlist.html" class="sidebar-link"><i class="bi bi-heart"></i>Wishlist <span class="badge-pill" id="wishlistCount">5</span></a>
+  <a href="notifications.html" class="sidebar-link"><i class="bi bi-chat-dots"></i>Messages <span class="notif-pill">2</span></a>
+
+  <div class="nav-section">Special Features</div>
+  <a href="#weather" class="sidebar-link feature-active" onclick="scrollToSection('weatherSection');return false;"><i class="bi bi-cloud-sun"></i>Weather</a>
+  <a href="#schemes" class="sidebar-link" onclick="scrollToSection('schemesSection');return false;"><i class="bi bi-flag"></i>Govt Schemes</a>
+  <a href="#crop" class="sidebar-link" onclick="scrollToSection('cropSection');return false;"><i class="bi bi-flower1"></i>Crop Calendar</a>
+  <a href="#mandi" class="sidebar-link" onclick="scrollToSection('mandiSection');return false;"><i class="bi bi-graph-up"></i>Mandi Prices</a>
+  <a href="#solar" class="sidebar-link" onclick="scrollToSection('solarSection');return false;"><i class="bi bi-brightness-high"></i>Solar Equipment</a>
+  <a href="#group" class="sidebar-link" onclick="scrollToSection('groupSection');return false;"><i class="bi bi-people"></i>Group Booking</a>
+
+  <div class="nav-section">Account</div>
+  <a href="rental-history.html" class="sidebar-link"><i class="bi bi-clock-history"></i>Rental History</a>
+  <a href="profile.html" class="sidebar-link"><i class="bi bi-person-circle"></i>My Profile</a>
+  <a href="settings.html" class="sidebar-link"><i class="bi bi-gear"></i>Settings</a>
+  <a href="farmer-help.html" class="sidebar-link"><i class="bi bi-life-preserver"></i>Farmer Help</a>
+  <a href="seller/dashboard.html" class="sidebar-link" style="color:var(--amber);"><i class="bi bi-arrow-right-circle"></i>Switch to Owner</a>
+
+  <div class="sidebar-user">
+    <div class="user-avatar" id="userAvatar">RP</div>
+    <div class="user-info">
+      <strong id="userName">Ramesh Patil</strong>
+      <span>Belgaum, Karnataka</span>
+    </div>
+  </div>
+</aside>
+
+<main class="dash-main">
+  <header class="topbar">
+    <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+    <h5>KisanYantra Dashboard</h5>
+    <div class="topbar-right">
+      <button class="notif-btn" onclick="window.location='notifications.html'">
+        <i class="bi bi-bell"></i>
+      </button>
+      <button class="notif-btn" onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="dash-content">
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active Bookings</div>
+        <div class="stat-value">3</div>
+        <div class="stat-sub">2 pending confirmation</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Spent</div>
+        <div class="stat-value">₹12,450</div>
+        <div class="stat-sub">Last 30 days</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saved Equipment</div>
+        <div class="stat-value">5</div>
+        <div class="stat-sub">In wishlist</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Days Saved</div>
+        <div class="stat-value">18</div>
+        <div class="stat-sub">Using KisanYantra</div>
+      </div>
+    </div>
+
+    <!-- Weather Section -->
+    <div class="weather-widget" id="weatherSection">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h4 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:4px;">🌦️ Weather-Based Suggestions</h4>
+          <p style="opacity:0.7;font-size:0.85rem;margin:0;">Get equipment recommendations based on current weather</p>
+        </div>
+        <div style="text-align:right;">
+          <div id="currentTemp" style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;">32°C</div>
+          <div id="weatherDesc" style="opacity:0.8;font-size:0.85rem;">Clear Sky • Belgaum</div>
+        </div>
+      </div>
+      <div class="weather-suggestions" id="weatherSuggestions">
+        <div class="suggestion-card suggest">
+          <div class="suggestion-label">✓ Best Time</div>
+          <div class="suggestion-text">Perfect for renting a Power Sprayer - apply pesticide before rain!</div>
+        </div>
+        <div class="suggestion-card suggest">
+          <div class="suggestion-label">✓ Great Deal</div>
+          <div class="suggestion-text">Solar equipment ideal right now - plenty of sunlight!</div>
+        </div>
+        <div class="suggestion-card avoid">
+          <div class="suggestion-label">✗ Avoid</div>
+          <div class="suggestion-text">Heavy equipment like Harvesters - fields too wet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Special Features Grid -->
+    <div class="feature-grid">
+      <div class="feature-card" onclick="scrollToSection('schemesSection')">
+        <span class="feature-badge">NEW</span>
+        <div class="feature-icon scheme"><i class="bi bi-flag"></i></div>
+        <h5>Govt Schemes</h5>
+        <p>PM-Kisan, Solar subsidies, Farm equipment grants - all in one place!</p>
+      </div>
+      <div class="feature-card" onclick="scrollToSection('cropSection')">
+        <div class="feature-icon crop"><i class="bi bi-flower1"></i></div>
+        <h5>Crop Calendar</h5>
+        <p>Karnataka's seasonal crops with equipment suggestions for each!</p>
+      </div>
+      <div class="feature-card" onclick="scrollToSection('mandiSection')">
+        <div class="feature-icon mandi"><i class="bi bi-graph-up"></i></div>
+        <h5>Live Mandi Prices</h5>
+        <p>Real-time APMC prices for better selling decisions</p>
+      </div>
+      <div class="feature-card" onclick="scrollToSection('solarSection')">
+        <div class="feature-icon solar"><i class="bi bi-brightness-high"></i></div>
+        <h5>Solar Equipment</h5>
+        <p>Rent solar pumps & sprayers - zero fuel cost!</p>
+      </div>
+      <div class="feature-card" onclick="scrollToSection('groupSection')">
+        <div class="feature-icon group"><i class="bi bi-people"></i></div>
+        <h5>Group Booking</h5>
+        <p>5 farmers needed for 15% discount - share & save!</p>
+      </div>
+      <div class="feature-card" onclick="scrollToSection('routeSection')">
+        <div class="feature-icon route"><i class="bi bi-geo-alt"></i></div>
+        <h5>Route Sharing</h5>
+        <p>Share tractor costs with farmers going same direction</p>
+      </div>
+    </div>
+
+    <!-- Government Schemes Section -->
+    <div class="section-card" id="schemesSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-flag"></i>Government Schemes for Farmers</div>
+        <button class="btn-view-more" onclick="showAllSchemes()">View All <i class="bi bi-arrow-right"></i></button>
+      </div>
+      <div id="schemesList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Crop Calendar Section -->
+    <div class="section-card" id="cropSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-flower1"></i>Crop Calendar - Karnataka</div>
+      </div>
+      <div class="season-tabs">
+        <button class="season-tab active" onclick="showSeason('kharif', this)">Kharif (Monsoon)</button>
+        <button class="season-tab" onclick="showSeason('rabi', this)">Rabi (Winter)</button>
+        <button class="season-tab" onclick="showSeason('zaid', this)">Summer (Zaid)</button>
+      </div>
+      <div id="cropCalendar">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Mandi Prices Section -->
+    <div class="section-card" id="mandiSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-graph-up"></i>Live Mandi Prices - Karnataka</div>
+        <span style="font-size:0.8rem;color:var(--text-muted);">Updated 2 hours ago</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="mandi-table">
+          <thead>
+            <tr>
+              <th>Mandi</th>
+              <th>Crop</th>
+              <th>Price</th>
+              <th>Trend</th>
+            </tr>
+          </thead>
+          <tbody id="mandiPrices">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Solar Equipment Section -->
+    <div class="section-card" id="solarSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-brightness-high"></i>Solar Equipment - Rent & Save</div>
+        <span class="solar-badge"><i class="bi bi-sun"></i> Karnataka has 300+ sunny days/year</span>
+      </div>
+      <div id="solarEquipment">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Group Booking Section -->
+    <div class="section-card" id="groupSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-people"></i>Multi-Farmer Group Booking</div>
+      </div>
+      <div id="groupBooking">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Route Sharing Section -->
+    <div class="section-card" id="routeSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-geo-alt"></i>Tractor Route Sharing</div>
+        <button class="btn-view-more" onclick="offerRide()"><i class="bi bi-plus"></i> Offer Your Route</button>
+      </div>
+      <div id="routeSharing">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Equipment Insurance -->
+    <div class="section-card" id="insuranceSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-shield-check"></i>Equipment Insurance</div>
+      </div>
+      <div class="insurance-quote">
+        <p style="color:var(--text-muted);margin-bottom:8px;">Short-term coverage during your rental</p>
+        <div class="insurance-amount" id="insuranceAmount">₹45/day</div>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin:8px 0 0;">Covers accidental damage & theft</p>
+        <button class="btn-view-more" style="margin-top:12px;" onclick="getInsuranceQuote()">
+          <i class="bi bi-shield-plus"></i> Get Custom Quote
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Bookings Section -->
+    <div class="section-card" id="bookingsSection">
+      <div class="section-header">
+        <div class="section-title"><i class="bi bi-calendar-check"></i>My Bookings</div>
+        <a href="rental-history.html" class="btn-view-more">View History <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="bookingsList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── Data ──
+const BOOKINGS = [
+  {id:'KY-2025-3847',equipment:'Mahindra Tractor 45HP',emoji:'🚜',owner:'Vijay Shinde',startDate:'2025-05-15',endDate:'2025-05-17',days:3,amount:3600,status:'pending'},
+  {id:'KY-2025-3846',equipment:'Power Sprayer 16L',emoji:'💨',owner:'Anand Kulkarni',startDate:'2025-05-20',endDate:'2025-05-21',days:2,amount:700,status:'confirmed'},
+  {id:'KY-2025-3845',equipment:'Drip Irrigation Kit',emoji:'💧',owner:'Mohan Desai',startDate:'2025-05-10',endDate:'2025-05-12',days:3,amount:1200,status:'ongoing'},
+];
+
+const SCHEMES = [
+  {name:'PM-Kisan Samman Nidhi',provider:'Central',benefit:'₹6,000/year',status:'Active',desc:'Direct income support for farmers'},
+  {name:'Karnataka Raitha Sanjeevani',provider:'State',benefit:'₹10L health cover',status:'Active',desc:'Health insurance for farmers'},
+  {name:'Farm Equipment Subsidy',provider:'State',benefit:'30-50% off',status:'Active',desc:'Subsidy on tractors & harvesters'},
+  {name:'Solar Pump Scheme',provider:'KREDA',benefit:'90% subsidy',status:'Active',desc:'90% subsidy on solar water pumps'},
+  {name:'Crop Insurance (PMFBY)',provider:'Central',benefit:'Crop loss cover',status:'Active',desc:'Weather-based crop insurance'},
+  {name:'NABARD Farm Credit',provider:'NABARD',benefit:'Low interest loan',status:'Active',desc:'Easy loans for farm equipment'},
+];
+
+const CROP_CALENDAR = {
+  kharif: {
+    months:'June - October',
+    crops:[
+      {name:'Paddy',emoji:'🌾',tip:'Use combine harvester at harvest'},
+      {name:'Maize',emoji:'🌽',tip:'Tractor needed for sowing'},
+      {name:'Ragi',emoji:'🌿',tip:'Sprayer for pest control'},
+      {name:'Cotton',emoji:'🥬',tip:'Plough and seeder needed'},
+    ]
+  },
+  rabi: {
+    months:'November - March',
+    crops:[
+      {name:'Wheat',emoji:'🌾',tip:'Thresher recommended'},
+      {name:'Chickpea',emoji:'🫘',tip:'Small equipment for small farms'},
+      {name:'Mustard',emoji:'🌼',tip:'Sprayer for oilseed crops'},
+      {name:'Onion',emoji:'🧅',tip:'Transplanter useful'},
+    ]
+  },
+  zaid: {
+    months:'March - May',
+    crops:[
+      {name:'Watermelon',emoji:'🍉',tip:'Drip irrigation ideal'},
+      {name:'Groundnut',emoji:'🥜',tip:'Solar pump for summer'},
+      {name:'Green Gram',emoji:'🟢',tip:'Light equipment sufficient'},
+    ]
+  }
+};
+
+const MANDI_PRICES = [
+  {mandi:'Belgaum',crop:'Paddy',price:'₹2,100',trend:'up',change:'+5%'},
+  {mandi:'Belgaum',crop:'Maize',price:'₹1,850',trend:'up',change:'+2%'},
+  {mandi:'Belgaum',crop:'Ragi',price:'₹3,200',trend:'down',change:'-3%'},
+  {mandi:'Hubli',crop:'Wheat',price:'₹2,400',trend:'stable',change:'0%'},
+  {mandi:'Mysore',crop:'Tur Dal',price:'₹6,500',trend:'up',change:'+12%'},
+  {mandi:'Bijapur',crop:'Onion',price:'₹1,500',trend:'up',change:'+15%'},
+];
+
+const SOLAR_EQUIPMENT = [
+  {name:'Solar Water Pump',emoji:'💡',price:800,benefit:'Zero electricity cost'},
+  {name:'Solar Sprayer',emoji:'☀️',price:500,benefit:'Silent operation'},
+  {name:'Solar Fencing',emoji:'🔋',price:600,benefit:'No maintenance'},
+];
+
+const ROUTES = [
+  {from:'Belgaum',to:'Kittur',farmers:3,date:'May 18'},
+  {from:'Khanapur',to:'Belgaum',farmers:2,date:'May 19'},
+];
+
+// ── Init ──
+window.onload = function() {
+  initLanguage();
+  loadAllData();
+};
+
+// ── Load All Data ──
+async function loadAllData() {
+  await loadWeather();
+  renderSchemes();
+  renderCropCalendar();
+  renderMandiPrices();
+  renderSolarEquipment();
+  renderGroupBooking();
+  renderRoutes();
+  renderBookings();
+}
+
+// ── Weather ──
+async function loadWeather() {
+  const savedLat = localStorage.getItem('ky_user_lat') || '15.8497';
+  const savedLng = localStorage.getItem('ky_user_lng') || '74.4977';
+
+  try {
+    const res = await fetch(`${API_BASE}/special/weather-suggestions?lat=${savedLat}&lng=${savedLng}&district=Belgaum`);
+    const data = await res.json();
+    if (data.success && data.data) {
+      document.getElementById('currentTemp').textContent = `${Math.round(data.data.current.temperature)}°C`;
+      document.getElementById('weatherDesc').textContent = `${data.data.current.description} • ${data.data.current.district}`;
+
+      const container = document.getElementById('weatherSuggestions');
+      container.innerHTML = data.data.recommendations.map(r => `
+        <div class="suggestion-card ${r.type}">
+          <div class="suggestion-label">${r.type === 'avoid' ? '✗ Avoid' : '✓ Best Time'}</div>
+          <div class="suggestion-text">${r.message}</div>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    console.log('Weather API not available, using defaults');
+  }
+}
+
+// ── Schemes ──
+function renderSchemes() {
+  const container = document.getElementById('schemesList');
+  container.innerHTML = SCHEMES.slice(0, 4).map(s => `
+    <div class="scheme-card">
+      <div class="scheme-logo"><i class="bi bi-building"></i></div>
+      <div class="scheme-info">
+        <h6>${s.name}</h6>
+        <p>${s.desc}</p>
+        <span class="scheme-benefit">${s.benefit}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Crop Calendar ──
+function renderCropCalendar() {
+  showSeason('kharif', document.querySelector('.season-tab'));
+}
+
+function showSeason(season, btn) {
+  document.querySelectorAll('.season-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const data = CROP_CALENDAR[season];
+  const container = document.getElementById('cropCalendar');
+  container.innerHTML = `
+    <div style="margin-bottom:12px;font-size:0.85rem;color:var(--text-muted);">${data.months}</div>
+    ${data.crops.map(c => `
+      <div class="crop-item">
+        <div class="crop-icon">${c.emoji}</div>
+        <div class="crop-info">
+          <h6>${c.name}</h6>
+          <p>${c.tip}</p>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ── Mandi Prices ──
+function renderMandiPrices() {
+  const container = document.getElementById('mandiPrices');
+  container.innerHTML = MANDI_PRICES.map(m => `
+    <tr>
+      <td>${m.mandi} APMC</td>
+      <td>${m.crop}</td>
+      <td style="font-weight:600;">${m.price}/quintal</td>
+      <td><span class="trend-${m.trend}">${m.change}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ── Solar Equipment ──
+function renderSolarEquipment() {
+  const container = document.getElementById('solarEquipment');
+  container.innerHTML = `
+    <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);padding:16px;border-radius:12px;margin-bottom:16px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">☀️</div>
+      <h5 style="color:#92400e;margin-bottom:6px;">Karnataka has 300+ sunny days!</h5>
+      <p style="color:#a16207;font-size:0.85rem;margin:0;">Solar equipment costs nothing to run - pure profit!</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+      ${SOLAR_EQUIPMENT.map(s => `
+        <div style="background:#f9fafb;padding:16px;border-radius:10px;border:1px solid var(--border);">
+          <div style="font-size:2rem;margin-bottom:8px;">${s.emoji}</div>
+          <h6 style="font-weight:700;color:var(--green-dark);margin-bottom:4px;">${s.name}</h6>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--green-mid);">₹${s.price}/day</div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin:6px 0 0;">${s.benefit}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ── Group Booking ──
+function renderGroupBooking() {
+  const container = document.getElementById('groupBooking');
+  container.innerHTML = `
+    <div class="group-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:60%;"></div></div>
+      <div class="group-count">3 out of 5 farmers joined - need 2 more for 15% discount!</div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:700;font-size:1.1rem;">Tractor Booking Group</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">May 20-22 • Belgaum District</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-view-more" onclick="joinGroup()"><i class="bi bi-plus"></i> Join Group</button>
+      </div>
+    </div>
+  `;
+}
+
+// ── Route Sharing ──
+function renderRoutes() {
+  const container = document.getElementById('routeSharing');
+  if (ROUTES.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:30px;color:var(--text-muted);">
+        <i class="bi bi-geo-alt" style="font-size:3rem;margin-bottom:12px;opacity:0.4;"></i>
+        <p>No routes shared yet</p>
+        <button class="btn-view-more" onclick="offerRide()"><i class="bi bi-plus"></i> Offer Your Route</button>
+      </div>
+    `;
+    return;
+  }
+  container.innerHTML = ROUTES.map(r => `
+    <div class="route-card">
+      <div class="route-dot" style="background:var(--green-mid);"></div>
+      <div class="route-info">
+        <div class="route-path">
+          <strong>${r.from}</strong>
+          <span class="route-arrow">→</span>
+          <strong>${r.to}</strong>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">${r.farmers} farmers sharing • ${r.date}</div>
+      </div>
+      <button class="btn-view-more" style="padding:6px 12px;font-size:0.78rem;">Join</button>
+    </div>
+  `).join('');
+}
+
+// ── Bookings ──
+function renderBookings() {
+  const container = document.getElementById('bookingsList');
+  container.innerHTML = BOOKINGS.map(b => `
+    <div style="display:flex;align-items:center;gap:16px;padding:14px;background:#f9fafb;border-radius:12px;margin-bottom:10px;border:1px solid var(--border);">
+      <div style="font-size:2rem;">${b.emoji}</div>
+      <div style="flex:1;">
+        <h6 style="font-weight:600;margin:0 0 4px;">${b.equipment}</h6>
+        <div style="font-size:0.8rem;color:var(--text-muted);">${b.startDate} → ${b.endDate} • ${b.days} days</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;color:var(--green-mid);">₹${b.amount}</div>
+        <span style="font-size:0.7rem;padding:3px 8px;border-radius:100px;background:${b.status==='pending'?'#fef3c7':b.status==='confirmed'?'#d1fae5':'#fce7f3'};color:${b.status==='pending'?'#d97706':b.status==='confirmed'?'#059669':'#db2777'};">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Actions ──
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active','feature-active'));
+  document.querySelector(`a[href="#${id}"]`)?.classList.add('feature-active');
+}
+
+function toggleSidebar() {
+  document.getElementById('dashSidebar').classList.toggle('open');
+}
+
+function showAllSchemes() {
+  showToast('Opening all government schemes...', 'info');
+}
+
+function joinGroup() {
+  showToast('Joined group booking! 15% discount applied.', 'success');
+}
+
+function offerRide() {
+  showToast('Feature coming soon!', 'info');
+}
+
+function getInsuranceQuote() {
+  showToast('Getting insurance quote...', 'info');
+}
+
+function showToast(msg,type='success') {
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1rem;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),4000);
+}
+
+// API Base URL
+const API_BASE = 'http://localhost:5000/api';
+</script>
+</body>
+</html>

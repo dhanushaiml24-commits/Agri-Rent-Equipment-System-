@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;--sidebar-w:250px;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f0f4f1;color:var(--text-dark);display:flex;min-height:100vh;}
+    .dash-sidebar{width:var(--sidebar-w);background:var(--green-dark);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08);}
+    .sidebar-brand .logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--amber);}
+    .sidebar-brand .logo span{color:var(--green-light);}
+    .sidebar-brand .role-badge{display:inline-block;background:rgba(82,183,136,0.2);color:var(--green-light);font-size:0.72rem;font-weight:600;padding:3px 10px;border-radius:100px;margin-top:6px;letter-spacing:0.5px;}
+    .nav-section{padding:16px 14px 6px;font-size:0.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+    .sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 18px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.9rem;font-weight:500;border-radius:8px;margin:2px 10px;transition:all 0.2s;position:relative;}
+    .sidebar-link i{font-size:1rem;width:18px;text-align:center;}
+    .sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,0.1);color:white;}
+    .sidebar-link.active{background:rgba(82,183,136,0.2);color:var(--green-light);}
+    .sidebar-link.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--green-light);border-radius:0 2px 2px 0;}
+    .logout-btn{margin-left:auto;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.5);font-size:1rem;transition:color 0.2s;padding:4px;}
+    .logout-btn:hover{color:#ef4444;}
+    .dash-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+    .topbar h5{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--green-dark);margin:0;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .notif-btn{width:36px;height:36px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:1rem;position:relative;transition:all 0.2s;}
+    .notif-btn:hover{border-color:var(--green-mid);color:var(--green-mid);}
+    .dash-content{flex:1;overflow-y:auto;padding:26px 28px;}
+    .mobile-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:1.4rem;color:var(--green-dark);}
+    /* Settings Layout */
+    .settings-grid{display:grid;grid-template-columns:240px 1fr;gap:24px;}
+    @media(max-width:800px){.settings-grid{grid-template-columns:1fr;}}
+    .settings-nav{background:var(--white);border-radius:14px;padding:16px;border:1px solid var(--border);height:fit-content;position:sticky;top:80px;}
+    .settings-nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;color:var(--text-muted);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s;text-decoration:none;}
+    .settings-nav-item:hover{background:#f3f4f6;color:var(--text-dark);}
+    .settings-nav-item.active{background:rgba(45,106,79,0.1);color:var(--green-mid);}
+    .settings-nav-item i{font-size:1.1rem;}
+    .settings-content{background:var(--white);border-radius:14px;padding:28px;border:1px solid var(--border);}
+    .settings-section{display:none;}
+    .settings-section.active{display:block;}
+    .section-header{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--green-dark);margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+    .section-header i{margin-right:10px;color:var(--green-mid);}
+    /* Form Elements */
+    .form-group{margin-bottom:20px;}
+    .form-label{font-size:0.9rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:8px;}
+    .form-input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+    .form-input:focus{border-color:var(--green-mid);}
+    .form-select{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;background:white;cursor:pointer;}
+    .form-select:focus{border-color:var(--green-mid);}
+    /* Toggle Switch */
+    .toggle-item{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--border);}
+    .toggle-item:last-child{border-bottom:none;}
+    .toggle-info strong{display:block;font-size:0.95rem;color:var(--text-dark);margin-bottom:3px;}
+    .toggle-info span{font-size:0.82rem;color:var(--text-muted);}
+    .toggle-switch{position:relative;width:50px;height:26px;flex-shrink:0;}
+    .toggle-switch input{opacity:0;width:0;height:0;}
+    .toggle-slider{position:absolute;inset:0;background:#d1d5db;border-radius:26px;cursor:pointer;transition:0.3s;}
+    .toggle-slider::before{content:'';position:absolute;width:20px;height:20px;left:3px;bottom:3px;background:white;border-radius:50%;transition:0.3s;box-shadow:0 2px 4px rgba(0,0,0,0.2);}
+    .toggle-switch input:checked + .toggle-slider{background:var(--green-mid);}
+    .toggle-switch input:checked + .toggle-slider::before{transform:translateX(24px);}
+    /* Buttons */
+    .btn-primary{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:12px 24px;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+    .btn-primary:hover{background:var(--green-dark);}
+    .btn-danger{background:#ef4444;color:white;border:none;border-radius:8px;padding:12px 24px;font-weight:700;font-size:0.9rem;cursor:pointer;transition:all 0.2s;}
+    .btn-danger:hover{background:#dc2626;}
+    .btn-secondary{background:transparent;color:var(--text-muted);border:1.5px solid var(--border);border-radius:8px;padding:12px 24px;font-weight:600;font-size:0.9rem;cursor:pointer;}
+    /* Info Box */
+    .info-box{background:#f0fdf4;border:1px solid rgba(82,183,136,0.2);border-radius:10px;padding:16px;margin-bottom:20px;display:flex;align-items:flex-start;gap:12px;}
+    .info-box i{color:var(--green-mid);font-size:1.2rem;margin-top:2px;}
+    .info-box p{font-size:0.88rem;color:var(--text-dark);margin:0;line-height:1.5;}
+    .info-box.warning{background:#fffbeb;border-color:#fcd34d;}
+    .info-box.warning i{color:#f59e0b;}
+    /* Danger Zone */
+    .danger-zone{border:1px solid #fecaca;border-radius:12px;padding:20px;background:#fef2f2;}
+    .danger-zone h6{color:#b91c1c;font-weight:700;margin-bottom:8px;font-size:0.95rem;}
+    .danger-zone p{color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;}
+    /* Toast */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:900px){
+      .dash-sidebar{display:none;position:fixed;z-index:2000;height:100%;width:260px;}
+      .dash-sidebar.open{display:flex;}
+      .mobile-menu-btn{display:block;}
+      .dash-content{padding:18px 16px;}
+      .topbar{padding:12px 16px;}
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<aside class="dash-sidebar" id="dashSidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Kisan<span>Yantra</span></div>
+    <div class="role-badge" id="roleBadge">🌾 Farmer Account</div>
+  </div>
+  <div class="nav-section">Main</div>
+  <a href="dashboard.html" class="sidebar-link"><i class="bi bi-speedometer2"></i>Dashboard</a>
+  <a href="equipment.html" class="sidebar-link"><i class="bi bi-grid-3x3-gap"></i>Browse Equipment</a>
+  <div class="nav-section">My Activity</div>
+  <a href="rental-history.html" class="sidebar-link"><i class="bi bi-clock-history"></i>Rental History</a>
+  <a href="booking-history.html" class="sidebar-link"><i class="bi bi-calendar-check"></i>My Bookings</a>
+  <div class="nav-section">Account</div>
+  <a href="profile.html" class="sidebar-link"><i class="bi bi-person-circle"></i>My Profile</a>
+  <a href="settings.html" class="sidebar-link active"><i class="bi bi-gear"></i>Settings</a>
+  <a href="#" class="sidebar-link" id="addEquipLink" onclick="showAddEquipmentModal()" style="display:none;"><i class="bi bi-plus-circle"></i>Add Equipment</a>
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sidebarAvatar" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber-light));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;color:var(--green-dark);flex-shrink:0;">RS</div>
+    <div class="user-info">
+      <strong id="sidebarName" style="color:white;font-size:0.88rem;display:block;">Ramesh Shinde</strong>
+      <span id="sidebarEmail" style="color:rgba(255,255,255,0.5);font-size:0.75rem;">ramesh@email.com</span>
+    </div>
+    <button class="logout-btn" title="Logout" onclick="confirmLogout()"><i class="bi bi-box-arrow-right"></i></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="dash-main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="d-flex align-items-center gap-14">
+      <button class="mobile-menu-btn d-lg-none" onclick="document.getElementById('dashSidebar').classList.toggle('open')"><i class="bi bi-list"></i></button>
+      <h5><i class="bi bi-gear me-2" style="color:var(--green-mid);"></i>Settings</h5>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="showToast('No new notifications.','info',2000)">
+        <i class="bi bi-bell"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="dash-content">
+    <div class="settings-grid">
+      <!-- Settings Navigation -->
+      <div class="settings-nav">
+        <a class="settings-nav-item active" href="#" onclick="showSection('account')">
+          <i class="bi bi-person-gear"></i>Account
+        </a>
+        <a class="settings-nav-item" href="#" onclick="showSection('notifications')">
+          <i class="bi bi-bell"></i>Notifications
+        </a>
+        <a class="settings-nav-item" href="#" onclick="showSection('privacy')">
+          <i class="bi bi-shield-lock"></i>Privacy
+        </a>
+        <a class="settings-nav-item" href="#" onclick="showSection('payments')">
+          <i class="bi bi-credit-card"></i>Payments
+        </a>
+        <a class="settings-nav-item" href="#" onclick="showSection('language')">
+          <i class="bi bi-globe"></i>Language
+        </a>
+        <a class="settings-nav-item" href="#" onclick="showSection('help')">
+          <i class="bi bi-question-circle"></i>Help & Support
+        </a>
+        <hr style="margin:12px 0;border-color:var(--border);">
+        <a class="settings-nav-item" href="#" onclick="showSection('danger')" style="color:#ef4444;">
+          <i class="bi bi-exclamation-triangle"></i>Delete Account
+        </a>
+      </div>
+
+      <!-- Settings Content -->
+      <div class="settings-content">
+        <!-- Account Settings -->
+        <div class="settings-section active" id="section-account">
+          <h5 class="section-header"><i class="bi bi-person-gear"></i>Account Settings</h5>
+
+          <div class="info-box">
+            <i class="bi bi-info-circle"></i>
+            <p>Keep your account information up to date for better experience and security.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="settingsName" placeholder="Your full name">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="settingsEmail" placeholder="your@email.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-input" id="settingsPhone" placeholder="+91 98765 43210">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-input" id="settingsLocation" placeholder="Belgaum, Karnataka">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Change Password</label>
+            <input type="password" class="form-input" id="settingsPassword" placeholder="New password">
+            <small style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;display:block;">Minimum 8 characters</small>
+          </div>
+
+          <button class="btn-primary" onclick="saveAccountSettings()">
+            <i class="bi bi-check-lg me-2"></i>Save Changes
+          </button>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="settings-section" id="section-notifications">
+          <h5 class="section-header"><i class="bi bi-bell"></i>Notification Preferences</h5>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Booking Confirmations</strong>
+              <span>Get notified when your booking is confirmed</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="notifBooking">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Payment Updates</strong>
+              <span>Receive payment receipts and refund status</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="notifPayment">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Equipment Availability</strong>
+              <span>Get alerts when wishlist items become available</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="notifAvailability">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Messages</strong>
+              <span>Notify when you receive new messages from owners</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="notifMessages">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Promotional Offers</strong>
+              <span>Receive discounts and special offers</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notifPromo">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>SMS Notifications</strong>
+              <span>Receive updates via SMS (standard rates apply)</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="notifSMS">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <button class="btn-primary" onclick="saveNotificationSettings()" style="margin-top:20px;">
+            <i class="bi bi-check-lg me-2"></i>Save Preferences
+          </button>
+        </div>
+
+        <!-- Privacy Settings -->
+        <div class="settings-section" id="section-privacy">
+          <h5 class="section-header"><i class="bi bi-shield-lock"></i>Privacy & Security</h5>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Profile Visibility</strong>
+              <span>Allow other users to see your profile</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="privacyProfile">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Show Location</strong>
+              <span>Display your location on equipment listings</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="privacyLocation">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Show Phone Number</strong>
+              <span>Allow owners to see your phone for booking</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="privacyPhone">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item">
+            <div class="toggle-info">
+              <strong>Show Reviews</strong>
+              <span>Display your reviews publicly</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked id="privacyReviews">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div style="margin-top:24px;">
+            <h6 style="font-weight:700;color:var(--text-dark);margin-bottom:12px;">Two-Factor Authentication</h6>
+            <div class="info-box">
+              <i class="bi bi-shield-check"></i>
+              <p>Add an extra layer of security to your account by enabling 2FA via SMS or authenticator app.</p>
+            </div>
+            <button class="btn-secondary" onclick="showToast('2FA setup coming soon!','info',3000)">
+              <i class="bi bi-shield-plus me-2"></i>Enable 2FA
+            </button>
+          </div>
+
+          <button class="btn-primary" onclick="savePrivacySettings()" style="margin-top:20px;">
+            <i class="bi bi-check-lg me-2"></i>Save Privacy Settings
+          </button>
+        </div>
+
+        <!-- Payment Settings -->
+        <div class="settings-section" id="section-payments">
+          <h5 class="section-header"><i class="bi bi-credit-card"></i>Payment Methods</h5>
+
+          <div class="info-box">
+            <i class="bi bi-credit-card-2-front"></i>
+            <p>Manage your saved payment methods for faster bookings.</p>
+          </div>
+
+          <div style="margin-bottom:24px;">
+            <h6 style="font-weight:700;color:var(--text-dark);margin-bottom:12px;">Saved Payment Methods</h6>
+            <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+              <div style="padding:16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <i class="bi bi-credit-card" style="font-size:1.5rem;color:var(--green-mid);"></i>
+                  <div>
+                    <strong style="font-size:0.9rem;">UPI - GPay</strong>
+                    <span style="font-size:0.82rem;color:var(--text-muted);display:block;">ramesh@okhdfcbank</span>
+                  </div>
+                </div>
+                <span style="background:rgba(82,183,136,0.15);color:#15803d;font-size:0.75rem;font-weight:600;padding:3px 8px;border-radius:4px;">Default</span>
+              </div>
+              <div style="padding:16px;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <i class="bi bi-credit-card-2-front" style="font-size:1.5rem;color:var(--amber);"></i>
+                  <div>
+                    <strong style="font-size:0.9rem;">Debit Card</strong>
+                    <span style="font-size:0.82rem;color:var(--text-muted);display:block;">**** **** **** 4521</span>
+                  </div>
+                </div>
+                <button style="background:none;border:none;color:var(--green-mid);font-size:0.85rem;cursor:pointer;">Set Default</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-secondary" onclick="showToast('Add payment method modal coming soon!','info',3000)">
+            <i class="bi bi-plus-lg me-2"></i>Add Payment Method
+          </button>
+
+          <h6 style="font-weight:700;color:var(--text-dark);margin:28px 0 12px;">Transaction History</h6>
+          <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+            <table style="width:100%;border-collapse:collapse;">
+              <tr style="background:#f9fafb;">
+                <th style="padding:12px;text-align:left;font-size:0.8rem;color:var(--text-muted);">Date</th>
+                <th style="padding:12px;text-align:left;font-size:0.8rem;color:var(--text-muted);">Description</th>
+                <th style="padding:12px;text-align:right;font-size:0.8rem;color:var(--text-muted);">Amount</th>
+              </tr>
+              <tr>
+                <td style="padding:12px;font-size:0.85rem;">Apr 18, 2024</td>
+                <td style="padding:12px;font-size:0.85rem;">Tractor Rental - Belgaum</td>
+                <td style="padding:12px;text-align:right;font-size:0.85rem;color:var(--green-mid);">-₹3,780</td>
+              </tr>
+              <tr style="background:#f9fafb;">
+                <td style="padding:12px;font-size:0.85rem;">Apr 15, 2024</td>
+                <td style="padding:12px;font-size:0.85rem;">Drip Irrigation</td>
+                <td style="padding:12px;text-align:right;font-size:0.85rem;color:var(--green-mid);">-₹3,360</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Language Settings -->
+        <div class="settings-section" id="section-language">
+          <h5 class="section-header"><i class="bi bi-globe"></i>Language & Region</h5>
+
+          <div class="form-group">
+            <label class="form-label">App Language</label>
+            <select class="form-select" id="appLanguage">
+              <option value="en" selected>English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Currency</label>
+            <select class="form-select" id="appCurrency">
+              <option value="INR" selected>₹ INR (Indian Rupee)</option>
+              <option value="USD">$ USD (US Dollar)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Distance Unit</label>
+            <select class="form-select" id="distanceUnit">
+              <option value="km" selected>Kilometers (km)</option>
+              <option value="miles">Miles (mi)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date Format</label>
+            <select class="form-select" id="dateFormat">
+              <option value="ddmm" selected>DD/MM/YYYY</option>
+              <option value="mmdd">MM/DD/YYYY</option>
+              <option value="ymd">YYYY-MM-DD</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" onclick="saveLanguageSettings()" style="margin-top:20px;">
+            <i class="bi bi-check-lg me-2"></i>Save Preferences
+          </button>
+        </div>
+
+        <!-- Help & Support -->
+        <div class="settings-section" id="section-help">
+          <h5 class="section-header"><i class="bi bi-question-circle"></i>Help & Support</h5>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <a href="#" onclick="showToast('Opening FAQ...','info',2000)" style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid var(--border);text-decoration:none;transition:all 0.2s;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <i class="bi bi-book" style="font-size:1.3rem;color:var(--green-mid);"></i>
+                <span style="font-weight:600;color:var(--text-dark);">FAQs</span>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+            </a>
+
+            <a href="#" onclick="showToast('Opening chat support...','info',2000)" style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid var(--border);text-decoration:none;transition:all 0.2s;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <i class="bi bi-chat-dots" style="font-size:1.3rem;color:var(--green-mid);"></i>
+                <span style="font-weight:600;color:var(--text-dark);">Live Chat</span>
+              </div>
+              <span style="background:var(--green-mid);color:white;font-size:0.75rem;font-weight:600;padding:3px 8px;border-radius:4px;">Available</span>
+            </a>
+
+            <a href="#" onclick="showToast('Opening email support...','info',2000)" style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid var(--border);text-decoration:none;transition:all 0.2s;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <i class="bi bi-envelope" style="font-size:1.3rem;color:var(--green-mid);"></i>
+                <span style="font-weight:600;color:var(--text-dark);">Email Support</span>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+            </a>
+
+            <a href="#" onclick="showToast('Opening call support...','info',2000)" style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid var(--border);text-decoration:none;transition:all 0.2s;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <i class="bi bi-telephone" style="font-size:1.3rem;color:var(--green-mid);"></i>
+                <span style="font-weight:600;color:var(--text-dark);">Call Support</span>
+              </div>
+              <span style="font-size:0.85rem;color:var(--text-muted);">+91 98765 43210</span>
+            </a>
+
+            <a href="#" onclick="showToast('Opening report issue...','info',2000)" style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:#f9fafb;border-radius:10px;border:1px solid var(--border);text-decoration:none;transition:all 0.2s;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <i class="bi bi-flag" style="font-size:1.3rem;color:var(--amber);"></i>
+                <span style="font-weight:600;color:var(--text-dark);">Report a Problem</span>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--text-muted);"></i>
+            </a>
+          </div>
+
+          <div style="margin-top:24px;padding:16px;background:#f0fdf4;border-radius:10px;border:1px solid rgba(82,183,136,0.2);">
+            <h6 style="font-weight:700;color:var(--green-dark);margin-bottom:8px;">Quick Help</h6>
+            <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin:0;">
+              Need immediate help? Call us at <strong>+91 98765 43210</strong> (Mon-Sat, 9am-6pm) or use live chat for instant support.
+            </p>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section" id="section-danger">
+          <h5 class="section-header"><i class="bi bi-exclamation-triangle" style="color:#ef4444;"></i>Danger Zone</h5>
+
+          <div class="danger-zone">
+            <h6><i class="bi bi-trash me-2"></i>Delete Account</h6>
+            <p>Once you delete your account, there is no going back. All your data, bookings, and history will be permanently removed.</p>
+            <button class="btn-danger" onclick="confirmDeleteAccount()">
+              <i class="bi bi-trash me-2"></i>Delete My Account
+            </button>
+          </div>
+
+          <div style="margin-top:20px;padding:16px;background:#fffbeb;border-radius:10px;border:1px solid #fcd34d;">
+            <h6 style="font-weight:700;color:#b45309;margin-bottom:8px;">Take a Break Instead</h6>
+            <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin:0 0 12px 0;">
+              Want to pause your account temporarily? You can deactivate it instead of deleting.
+            </p>
+            <button class="btn-secondary" style="color:#b45309;border-color:#fcd34d;" onclick="showToast('Account deactivation coming soon!','info',3000)">
+              <i class="bi bi-pause-circle me-2"></i>Deactivate Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+window.onload = function() {
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || 'null');
+  if (!user) {
+    showToast('Please login to access settings.', 'warning');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+    return;
+  }
+
+  // Populate form with user data
+  document.getElementById('settingsName').value = user.name || '';
+  document.getElementById('settingsEmail').value = user.email || '';
+  document.getElementById('settingsPhone').value = user.phone || '';
+  document.getElementById('settingsLocation').value = user.location || '';
+
+  // Update sidebar
+  const name = user.name || 'Ramesh Shinde';
+  const email = user.email || 'ramesh@email.com';
+  document.getElementById('sidebarName').textContent = name;
+  document.getElementById('sidebarEmail').textContent = email;
+  document.getElementById('sidebarAvatar').textContent = user.avatar || name.split(' ').map(n=>n[0]).join('').toUpperCase();
+  document.getElementById('roleBadge').textContent = user.role === 'owner' ? '🔧 Owner Account' : '🌾 Farmer Account';
+
+  // Show add equipment link for owners
+  if (user.role === 'owner') {
+    document.getElementById('addEquipLink').style.display = 'flex';
+  }
+};
+
+function showSection(id) {
+  // Update nav
+  document.querySelectorAll('.settings-nav-item').forEach(item => item.classList.remove('active'));
+  event.target.closest('.settings-nav-item').classList.add('active');
+
+  // Show section
+  document.querySelectorAll('.settings-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+}
+
+function saveAccountSettings() {
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || '{}');
+  user.name = document.getElementById('settingsName').value;
+  user.email = document.getElementById('settingsEmail').value;
+  user.phone = document.getElementById('settingsPhone').value;
+  user.location = document.getElementById('settingsLocation').value;
+
+  const newPassword = document.getElementById('settingsPassword').value;
+  if (newPassword && newPassword.length < 8) {
+    showToast('Password must be at least 8 characters.', 'error');
+    return;
+  }
+
+  localStorage.setItem('ky_user', JSON.stringify(user));
+  sessionStorage.setItem('ky_user', JSON.stringify(user));
+  showToast('Account settings saved!', 'success');
+
+  // Update sidebar
+  document.getElementById('sidebarName').textContent = user.name;
+  document.getElementById('sidebarEmail').textContent = user.email;
+}
+
+function saveNotificationSettings() {
+  showToast('Notification preferences saved!', 'success');
+}
+
+function savePrivacySettings() {
+  showToast('Privacy settings saved!', 'success');
+}
+
+function saveLanguageSettings() {
+  const lang = document.getElementById('appLanguage').value;
+  showToast('Language changed to ' + (lang === 'en' ? 'English' : lang) + '!', 'success');
+}
+
+function confirmDeleteAccount() {
+  if (confirm('Are you absolutely sure you want to delete your account? This action cannot be undone.')) {
+    if (confirm('This will permanently delete all your data. Type "DELETE" to confirm.')) {
+      localStorage.removeItem('ky_user');
+      localStorage.removeItem('ky_token');
+      sessionStorage.removeItem('ky_user');
+      sessionStorage.removeItem('ky_token');
+      showToast('Account deleted. We\'re sorry to see you go!', 'info', 4000);
+      setTimeout(() => window.location.href = '../index.html', 3000);
+    }
+  }
+}
+
+function confirmLogout() {
+  if (confirm('Are you sure you want to sign out?')) {
+    localStorage.removeItem('ky_user');
+    localStorage.removeItem('ky_token');
+    sessionStorage.removeItem('ky_user');
+    sessionStorage.removeItem('ky_token');
+    showToast('Signed out successfully.', 'info', 2000);
+    setTimeout(() => window.location.href = 'login.html', 1200);
+  }
+}
+
+function showAddEquipmentModal() {
+  showToast('Use the dashboard to add equipment!', 'info', 2000);
+  window.location.href = 'dashboard.html';
+}
+
+function showToast(msg, type='success', duration=4000) {
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),duration);
+}
+</script>
+</body>
+</html>

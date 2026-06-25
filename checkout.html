@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f5f7f5;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:14px 0;position:sticky;top:0;z-index:1000;}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .page-header{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);padding:28px 0;position:relative;overflow:hidden;}
+    .page-header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:24px;background:#f5f7f5;clip-path:ellipse(55% 100% at 50% 100%);}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:white;margin-bottom:4px;}
+    .page-header p{color:rgba(255,255,255,0.7);font-size:0.9rem;margin:0;}
+    /* CHECKOUT STEPS */
+    .checkout-steps{display:flex;justify-content:center;gap:0;margin:32px 0 28px;position:relative;}
+    .checkout-steps::before{content:'';position:absolute;top:18px;left:15%;right:15%;height:3px;background:#e5e7eb;z-index:0;}
+    .step-item{display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;flex:1;max-width:180px;}
+    .step-circle{width:36px;height:36px;border-radius:50%;background:var(--green-mid);color:white;font-weight:700;font-size:0.85rem;display:flex;align-items:center;justify-content:center;margin-bottom:8px;transition:all 0.3s;}
+    .step-item.active .step-circle{background:var(--amber);color:var(--green-dark);transform:scale(1.1);}
+    .step-item.completed .step-circle{background:var(--green-light);}
+    .step-label{font-size:0.78rem;font-weight:600;color:var(--text-muted);text-align:center;}
+    .step-item.active .step-label,.step-item.completed .step-label{color:var(--green-dark);}
+    .step-connector{flex:1;height:3px;background:#e5e7eb;margin-top:18px;z-index:0;max-width:80px;}
+    .step-item.completed + .step-connector,.step-item.completed ~ .step-connector{background:var(--green-light);}
+    /* LAYOUT */
+    .checkout-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;padding-bottom:60px;}
+    .checkout-main{background:white;border-radius:14px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+    .section-title{font-weight:700;font-size:1.05rem;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+    .section-title i{color:var(--green-mid);}
+    /* FORMS */
+    .form-group{margin-bottom:14px;}
+    .form-label{font-weight:600;font-size:0.85rem;color:var(--text-dark);margin-bottom:6px;display:block;}
+    .form-control{border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:0.9rem;width:100%;font-family:'DM Sans',sans-serif;}
+    .form-control:focus{outline:none;border-color:var(--green-mid);box-shadow:0 0 0 3px rgba(45,106,79,0.08);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    /* DELIVERY OPTIONS */
+    .delivery-option{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;margin-bottom:10px;transition:all 0.2s;}
+    .delivery-option:hover{border-color:var(--green-mid);}
+    .delivery-option.selected{border-color:var(--green-mid);background:#f0fdf4;}
+    .delivery-option input{display:none;}
+    .delivery-icon{width:40px;height:40px;border-radius:10px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+    .delivery-info{flex:1;}
+    .delivery-title{font-weight:600;font-size:0.9rem;}
+    .delivery-sub{font-size:0.78rem;color:var(--text-muted);}
+    .delivery-price{font-weight:700;color:var(--green-mid);font-size:0.95rem;}
+    .delivery-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);position:relative;}
+    .delivery-option.selected .delivery-radio{border-color:var(--green-mid);}
+    .delivery-option.selected .delivery-radio::after{content:'';position:absolute;top:3px;left:3px;width:8px;height:8px;border-radius:50%;background:var(--green-mid);}
+    /* PAYMENT OPTIONS */
+    .payment-option{display:flex;align-items:center;gap:12px;padding:16px 18px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;margin-bottom:10px;transition:all 0.2s;}
+    .payment-option:hover{border-color:var(--green-mid);}
+    .payment-option.selected{border-color:var(--green-mid);background:#f0fdf4;}
+    .payment-icon{font-size:1.5rem;}
+    .payment-info{flex:1;}
+    .payment-title{font-weight:600;font-size:0.92rem;}
+    .payment-sub{font-size:0.78rem;color:var(--text-muted);}
+    /* ORDER SUMMARY */
+    .order-summary{background:white;border-radius:14px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.04);position:sticky;top:90px;height:fit-content;}
+    .summary-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+    .summary-item:last-of-type{border-bottom:none;}
+    .summary-img{width:60px;height:50px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+    .summary-info{flex:1;}
+    .summary-info h6{font-weight:600;font-size:0.88rem;margin-bottom:2px;}
+    .summary-info .meta{font-size:0.78rem;color:var(--text-muted);}
+    .summary-info .price{font-weight:600;color:var(--green-mid);font-size:0.9rem;}
+    .summary-divider{height:1px;background:var(--border);margin:12px 0;}
+    .summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:0.88rem;}
+    .summary-row span:first-child{color:var(--text-muted);}
+    .summary-row.total{font-weight:700;font-size:1.05rem;padding-top:10px;margin-top:6px;border-top:2px solid var(--border);color:var(--green-mid);}
+    .btn-place{width:100%;background:var(--amber);color:var(--green-dark);border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+    .btn-place:hover{background:var(--amber-light);transform:translateY(-1px);}
+    .secure-note{display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-muted);margin-top:12px;justify-content:center;}
+    .secure-note i{color:var(--green-mid);}
+    /* NAV BUTTONS */
+    .step-nav{display:flex;justify-content:space-between;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+    .btn-back{background:white;border:1.5px solid var(--border);border-radius:8px;padding:10px 20px;font-weight:600;cursor:pointer;color:var(--text-dark);}
+    .btn-back:hover{border-color:var(--green-mid);}
+    .btn-next{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:10px 24px;font-weight:600;cursor:pointer;}
+    .btn-next:hover{background:var(--green-dark);}
+    /* UPI QR SECTION */
+    .upi-qr-box{background:#f0fdf4;border-radius:12px;padding:20px;text-align:center;border:2px solid var(--green-light);margin:16px 0;}
+    .upi-qr-box .qr-placeholder{width:160px;height:160px;background:white;border:2px dashed var(--green-light);border-radius:8px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:3rem;}
+    .upi-id{font-family:monospace;font-weight:700;color:var(--green-mid);font-size:1.1rem;background:white;padding:8px 16px;border-radius:6px;display:inline-block;}
+    .btn-verify-payment{background:var(--green-mid);color:white;border:none;border-radius:6px;padding:10px 24px;font-weight:600;margin-top:12px;cursor:pointer;}
+    /* TOAST */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:768px){.checkout-layout{grid-template-columns:1fr;}.checkout-steps{flex-wrap:wrap;gap:8px;}.checkout-steps::before{display:none;}.form-row{grid-template-columns:1fr;}.step-connector{display:none;}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="cart.html">Cart</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <nav aria-label="breadcrumb" style="margin-bottom:10px;">
+      <ol class="breadcrumb" style="background:none;padding:0;margin:0;">
+        <li class="breadcrumb-item"><a href="../index.html">Home</a></li>
+        <li class="breadcrumb-item"><a href="cart.html" style="color:var(--amber);">Cart</a></li>
+        <li class="breadcrumb-item active" style="color:rgba(255,255,255,0.6);">Checkout</li>
+      </ol>
+    </nav>
+    <h1>Checkout</h1>
+    <p>Complete your rental booking</p>
+  </div>
+</div>
+
+<!-- CHECKOUT STEPS -->
+<div class="container">
+  <div class="checkout-steps">
+    <div class="step-item active" data-step="1">
+      <div class="step-circle">1</div>
+      <div class="step-label">Address</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item" data-step="2">
+      <div class="step-circle">2</div>
+      <div class="step-label">Delivery</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item" data-step="3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Payment</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item" data-step="4">
+      <div class="step-circle">4</div>
+      <div class="step-label">Summary</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="checkout-layout">
+    <!-- MAIN CONTENT -->
+    <div class="checkout-main" id="checkoutMain">
+      <!-- STEP 1: Address -->
+      <div class="step-content" id="step1">
+        <div class="section-title"><i class="bi bi-house-door"></i>Delivery Address</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-control" id="firstName" placeholder="Ramesh"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="lastName" placeholder="Patil"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-control" id="phone" placeholder="9876543210"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Village/Town</label>
+            <input type="text" class="form-control" id="village" placeholder="Kalghatgi"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Address</label>
+          <textarea class="form-control" id="address" rows="2" placeholder="Door No, Street, Village, Taluk..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">District</label>
+            <select class="form-control" id="district">
+              <option>Belgaum</option>
+              <option>Dharwad</option>
+              <option>Hubli</option>
+              <option>Mysore</option>
+              <option>Bijapur</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code</label>
+            <input type="text" class="form-control" id="pincode" placeholder="591108"/>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="window.location='cart.html'"><i class="bi bi-arrow-left"></i> Back to Cart</button>
+          <button class="btn-next" onclick="goToStep(2)">Continue to Delivery <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Delivery Method -->
+      <div class="step-content" id="step2" style="display:none;">
+        <div class="section-title"><i class="bi bi-truck"></i>Delivery Method</div>
+        <div class="delivery-option selected" onclick="selectDelivery(this,'pickup')">
+          <div class="delivery-icon">🏠</div>
+          <div class="delivery-info">
+            <div class="delivery-title">Self Pickup</div>
+            <div class="delivery-sub">Collect equipment from owner's location</div>
+          </div>
+          <div class="delivery-price">FREE</div>
+          <div class="delivery-radio"></div>
+        </div>
+        <div class="delivery-option" onclick="selectDelivery(this,'delivery')">
+          <div class="delivery-icon">🚚</div>
+          <div class="delivery-info">
+            <div class="delivery-title">Home Delivery</div>
+            <div class="delivery-sub">Equipment delivered to your farm</div>
+          </div>
+          <div class="delivery-price">₹10/km</div>
+          <div class="delivery-radio"></div>
+        </div>
+        <div class="delivery-option" onclick="selectDelivery(this,'operator')">
+          <div class="delivery-icon">👨‍🌾</div>
+          <div class="delivery-info">
+            <div class="delivery-title">With Operator</div>
+            <div class="delivery-sub">Trained operator included (+₹500/day)</div>
+          </div>
+          <div class="delivery-price">+₹500/day</div>
+          <div class="delivery-radio"></div>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goToStep(1)"><i class="bi bi-arrow-left"></i> Back</button>
+          <button class="btn-next" onclick="goToStep(3)">Continue to Payment <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Payment Method -->
+      <div class="step-content" id="step3" style="display:none;">
+        <div class="section-title"><i class="bi bi-credit-card"></i>Payment Method</div>
+        <div class="payment-option selected" onclick="selectPayment(this,'upi')">
+          <div class="payment-icon">📱</div>
+          <div class="payment-info">
+            <div class="payment-title">UPI / QR Code</div>
+            <div class="payment-sub">Scan QR code with any UPI app (Google Pay, PhonePe, Paytm)</div>
+          </div>
+          <div class="delivery-radio"></div>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'card')">
+          <div class="payment-icon">💳</div>
+          <div class="payment-info">
+            <div class="payment-title">Credit / Debit Card</div>
+            <div class="payment-sub">Visa, Mastercard, RuPay</div>
+          </div>
+          <div class="delivery-radio"></div>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'netbanking')">
+          <div class="payment-icon">🏦</div>
+          <div class="payment-info">
+            <div class="payment-title">Net Banking</div>
+            <div class="payment-sub">HDFC, SBI, ICICI, etc.</div>
+          </div>
+          <div class="delivery-radio"></div>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'cod')">
+          <div class="payment-icon">💵</div>
+          <div class="payment-info">
+            <div class="payment-title">Cash on Delivery</div>
+            <div class="payment-sub">Pay when equipment arrives</div>
+          </div>
+          <div class="delivery-radio"></div>
+        </div>
+
+        <!-- UPI QR Section -->
+        <div class="upi-qr-box" id="upiSection">
+          <div style="background:white;border-radius:12px;padding:16px;display:inline-block;margin-bottom:12px;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi://pay?pa=kisanyantra@ybl&pn=KisanYantra&am=${totalAmount}&cu=INR"
+                 alt="QR Code" style="width:160px;height:160px;border-radius:8px;" id="qrCodeImg"/>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">Scan with any UPI app<br/><small style="color:var(--green-mid);">(PhonePe, GPay, Paytm)</small></p>
+          <div class="upi-id">kisanyantra@ybl</div>
+          <br/>
+          <button class="btn-verify-payment" onclick="verifyUPI()"><i class="bi bi-check-circle"></i> I've Paid — Verify</button>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="goToStep(2)"><i class="bi bi-arrow-left"></i> Back</button>
+          <button class="btn-next" onclick="goToStep(4)">Review Order <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Order Summary -->
+      <div class="step-content" id="step4" style="display:none;">
+        <div class="section-title"><i class="bi bi-receipt"></i>Order Summary</div>
+        <div id="orderItemsSummary">
+          <!-- Populated by JS -->
+        </div>
+        <div style="background:#f9fafb;border-radius:8px;padding:14px 16px;margin:16px 0;font-size:0.88rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span>Delivery Address:</span>
+            <span id="summaryAddress">Belgaum, Karnataka</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span>Rental Start:</span>
+            <span id="summaryStart">May 15, 2025</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Delivery:</span>
+            <span id="summaryDelivery">Self Pickup - FREE</span>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn-back" onclick="goToStep(3)"><i class="bi bi-arrow-left"></i> Back</button>
+          <button class="btn-place" onclick="placeOrder()"><i class="bi bi-bag-check"></i> Place Order</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY SIDEBAR -->
+    <div class="order-summary" id="orderSummary">
+      <div style="font-weight:700;font-size:1.1rem;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">Order Summary</div>
+      <div id="orderItemsSidebar">
+        <!-- Populated by JS -->
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="summarySubtotal">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span id="summaryDeliveryCost">FREE</span>
+      </div>
+      <div class="summary-row">
+        <span>Service Fee</span>
+        <span id="summaryServiceFee">₹0</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span id="summaryTotal">₹0</span>
+      </div>
+      <button class="btn-place" onclick="placeOrder()"><i class="bi bi-bag-check"></i> Place Order</button>
+      <div class="secure-note">
+        <i class="bi bi-shield-lock-fill"></i>
+        Secure payment powered by Razorpay
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+let deliveryMethod = 'pickup';
+let paymentMethod = 'upi';
+let cart = JSON.parse(localStorage.getItem('ky_cart') || '[]');
+let subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+let totalAmount = Math.round(subtotal * 1.05); // Including service fee
+
+function goToStep(step) {
+  if (step < 1 || step > 4) return;
+  document.querySelectorAll('.step-content').forEach(el => el.style.display = 'none');
+  document.getElementById(`step${step}`).style.display = 'block';
+  currentStep = step;
+  updateStepIndicators();
+  if (step === 4) buildOrderSummary();
+}
+
+function updateStepIndicators() {
+  document.querySelectorAll('.step-item').forEach(el => {
+    const s = parseInt(el.dataset.step);
+    el.classList.remove('active','completed');
+    if (s === currentStep) el.classList.add('active');
+    else if (s < currentStep) el.classList.add('completed');
+  });
+}
+
+function selectDelivery(el, method) {
+  document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  deliveryMethod = method;
+  updateSidebar();
+}
+
+function selectPayment(el, method) {
+  document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  paymentMethod = method;
+  document.getElementById('upiSection').style.display = method === 'upi' ? 'block' : 'none';
+}
+
+function verifyUPI() {
+  showToast('Payment verified! Redirecting...', 'success');
+  setTimeout(() => placeOrder(), 1500);
+}
+
+function buildOrderSummary() {
+  const container = document.getElementById('orderItemsSummary');
+  container.innerHTML = cart.map(item => `
+    <div class="summary-item">
+      <div class="summary-img">${item.emoji}</div>
+      <div class="summary-info">
+        <h6>${item.name}</h6>
+        <div class="meta">${item.district} • ${item.qty} day(s)</div>
+        <div class="price">₹${item.price * item.qty}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateSidebar() {
+  const container = document.getElementById('orderItemsSidebar');
+  container.innerHTML = cart.map(item => `
+    <div class="summary-item">
+      <div class="summary-img" style="width:50px;height:40px;font-size:1.4rem;">${item.emoji}</div>
+      <div class="summary-info">
+        <h6 style="font-size:0.82rem;">${item.name}</h6>
+        <div class="meta">${item.qty} day(s)</div>
+      </div>
+    </div>
+  `).join('');
+
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  let deliveryCost = 0;
+  let operatorCost = 0;
+
+  if (deliveryMethod === 'delivery') deliveryCost = 500;
+  if (deliveryMethod === 'operator') operatorCost = 500 * cart.reduce((a,c) => a + c.qty, 0);
+
+  const serviceFee = Math.round(subtotal * 0.05);
+  const total = subtotal + deliveryCost + operatorCost + serviceFee;
+
+  document.getElementById('summarySubtotal').textContent = `₹${subtotal}`;
+  document.getElementById('summaryDeliveryCost').textContent = deliveryCost === 0 && deliveryMethod === 'pickup' ? 'FREE' : `₹${deliveryCost}`;
+  document.getElementById('summaryServiceFee').textContent = `₹${serviceFee}`;
+  document.getElementById('summaryTotal').textContent = `₹${Math.round(total)}`;
+  document.getElementById('summaryDelivery').textContent =
+    deliveryMethod === 'pickup' ? 'Self Pickup - FREE' :
+    deliveryMethod === 'delivery' ? 'Home Delivery' :
+    'With Operator (₹500/day)';
+}
+
+function placeOrder() {
+  if (!cart.length) { showToast('Cart is empty', 'warning'); return; }
+  showToast('Order placed successfully! 🎉', 'success');
+  localStorage.removeItem('ky_cart');
+  setTimeout(() => window.location.href = 'order-success.html', 2000);
+}
+
+function showToast(msg,type='success') {
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi bi-check-circle-fill" style="color:${colors[type]};font-size:1rem;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+window.onload = function() {
+  updateSidebar();
+  // Show UPI QR section by default (UPI is default payment)
+  document.getElementById('upiSection').style.display = 'block';
+  // Update QR code with actual amount
+  const qrImg = document.getElementById('qrCodeImg');
+  if (qrImg) {
+    const upiLink = `upi://pay?pa=kisanyantra@ybl&pn=KisanYantra&am=${totalAmount}&cu=INR&tn=KY-DEMO-${Date.now()}`;
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiLink)}`;
+  }
+};
+</script>
+</body>
+</html>

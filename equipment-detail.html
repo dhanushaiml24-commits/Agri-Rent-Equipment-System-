@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Equipment Detail — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f4f6f4;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:14px 0;position:sticky;top:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,0.25);}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .nav-link{color:rgba(255,255,255,0.82)!important;font-weight:500;font-size:0.9rem;}
+    .nav-link:hover{color:var(--amber)!important;}
+    .breadcrumb-bar{background:var(--white);border-bottom:1px solid var(--border);padding:12px 0;}
+    .breadcrumb-bar a{color:var(--green-mid);text-decoration:none;font-size:0.85rem;}
+    .breadcrumb-bar span{color:var(--text-muted);font-size:0.85rem;margin:0 6px;}
+    .main-wrap{padding:28px 0 60px;}
+    .gallery-main{border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);height:380px;display:flex;align-items:center;justify-content:center;font-size:10rem;position:relative;}
+    .gallery-tag{position:absolute;top:16px;right:16px;background:var(--green-light);color:white;font-size:0.78rem;font-weight:700;padding:5px 14px;border-radius:100px;}
+    .gallery-thumbs{display:flex;gap:10px;margin-top:10px;}
+    .thumb{width:78px;height:60px;border-radius:8px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.8rem;transition:border-color 0.2s;}
+    .thumb.active,.thumb:hover{border-color:var(--green-mid);}
+    .detail-card{background:var(--white);border-radius:16px;padding:28px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+    .detail-card h2{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--green-dark);margin-bottom:8px;}
+    .price-big{font-size:2rem;font-weight:700;color:var(--green-mid);}
+    .price-big span{font-size:0.9rem;font-weight:400;color:var(--text-muted);}
+    .rating-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+    .stars{color:var(--amber);}
+    .tag-chip{display:inline-flex;align-items:center;gap:5px;background:#f3f4f6;padding:4px 12px;border-radius:100px;font-size:0.8rem;color:var(--text-muted);font-weight:500;}
+    .tag-chip.green{background:rgba(45,106,79,0.1);color:var(--green-mid);}
+    .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0;}
+    .spec-item{background:#f9fafb;border-radius:10px;padding:12px 14px;border:1px solid var(--border);}
+    .spec-item .spec-label{font-size:0.75rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;}
+    .spec-item .spec-value{font-size:0.95rem;font-weight:600;color:var(--text-dark);}
+    .owner-card{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--border);margin-top:16px;}
+    .owner-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--green-mid),var(--green-light));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.2rem;flex-shrink:0;}
+    .btn-contact{background:transparent;color:var(--green-mid);border:1.5px solid var(--green-mid);border-radius:8px;padding:8px 18px;font-weight:600;font-size:0.88rem;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .btn-contact:hover{background:rgba(45,106,79,0.08);}
+    .booking-card{background:var(--white);border-radius:16px;padding:26px;border:1px solid var(--border);box-shadow:0 4px 20px rgba(26,58,42,0.1);position:sticky;top:80px;}
+    .booking-card h4{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--green-dark);margin-bottom:18px;}
+    .date-group{margin-bottom:16px;}
+    .date-group label{display:block;font-size:0.85rem;font-weight:600;color:var(--text-dark);margin-bottom:6px;}
+    .date-group input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.93rem;color:var(--text-dark);background:#f9fafb;outline:none;transition:border-color 0.2s;}
+    .date-group input:focus{border-color:var(--green-mid);background:white;}
+    .price-breakdown{background:#f9fafb;border-radius:10px;padding:16px;margin:16px 0;}
+    .price-row{display:flex;justify-content:space-between;font-size:0.88rem;color:var(--text-muted);margin-bottom:8px;}
+    .price-row.total{font-weight:700;font-size:1rem;color:var(--text-dark);border-top:1px solid var(--border);padding-top:10px;margin-top:10px;}
+    .btn-book{width:100%;padding:14px;background:var(--green-mid);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.25s;box-shadow:0 4px 14px rgba(45,106,79,0.3);}
+    .btn-book:hover{background:var(--green-dark);transform:translateY(-1px);}
+    .btn-book:disabled{background:#9ca3af;cursor:not-allowed;transform:none;box-shadow:none;}
+    .btn-wishlist{width:100%;padding:11px;background:transparent;color:var(--text-muted);border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .btn-wishlist:hover{border-color:#ef4444;color:#ef4444;}
+    .availability-notice{background:rgba(82,183,136,0.1);border:1px solid var(--green-light);border-radius:8px;padding:10px 14px;font-size:0.82rem;color:var(--green-mid);display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+    .tab-nav{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:22px;}
+    .tab-btn{padding:12px 20px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:0.93rem;font-weight:600;color:var(--text-muted);cursor:pointer;position:relative;transition:color 0.2s;}
+    .tab-btn.active{color:var(--green-mid);}
+    .tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--green-mid);}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+    .review-card{background:#f9fafb;border-radius:12px;padding:18px;margin-bottom:14px;border:1px solid var(--border);}
+    .review-author{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+    .rev-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-mid),var(--green-light));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;flex-shrink:0;}
+    .review-card p{font-size:0.9rem;color:var(--text-muted);line-height:1.65;}
+    /* PAYMENT MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;align-items:center;justify-content:center;padding:16px;}
+    .modal-overlay.show{display:flex;}
+    .modal-box{background:white;border-radius:18px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;animation:popIn 0.3s ease;}
+    @keyframes popIn{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+    .payment-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .payment-header h5{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--green-dark);margin:0;}
+    .payment-body{padding:24px;}
+    .payment-method{border:2px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:14px;}
+    .payment-method:hover{border-color:var(--green-light);}
+    .payment-method.selected{border-color:var(--green-mid);background:rgba(45,106,79,0.05);}
+    .payment-method input[type="radio"]{accent-color:var(--green-mid);width:16px;height:16px;}
+    .payment-method-label{flex:1;}
+    .payment-method-label strong{display:block;font-size:0.95rem;color:var(--text-dark);}
+    .payment-method-label span{font-size:0.8rem;color:var(--text-muted);}
+    .payment-method-icon{font-size:1.6rem;}
+    .payment-detail-section{display:none;margin-top:16px;}
+    .payment-detail-section.show{display:block;}
+    .inp-pay{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.93rem;outline:none;margin-bottom:12px;transition:border-color 0.2s;}
+    .inp-pay:focus{border-color:var(--green-mid);}
+    .inp-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .upi-apps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+    .upi-app-btn{padding:8px 16px;border:1.5px solid var(--border);border-radius:8px;background:white;cursor:pointer;font-size:0.82rem;font-weight:600;display:flex;align-items:center;gap:6px;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+    .upi-app-btn:hover,.upi-app-btn.active{border-color:var(--green-mid);color:var(--green-mid);background:rgba(45,106,79,0.05);}
+    .order-summary-mini{background:#f9fafb;border-radius:10px;padding:14px;margin-bottom:16px;}
+    .order-row{display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:6px;color:var(--text-muted);}
+    .order-row.total{font-weight:700;color:var(--text-dark);border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-size:0.98rem;}
+    .btn-pay-now{width:100%;padding:14px;background:var(--green-mid);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(45,106,79,0.3);transition:all 0.25s;}
+    .btn-pay-now:hover{background:var(--green-dark);}
+    /* SUCCESS SCREEN */
+    .success-screen{text-align:center;padding:36px 24px;}
+    .success-icon{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--green-mid),var(--green-light));display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:white;margin:0 auto 20px;box-shadow:0 8px 28px rgba(45,106,79,0.35);}
+    .booking-id-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px;margin-bottom:18px;}
+    .booking-eta{background:rgba(233,168,36,0.1);border:1px solid var(--amber);border-radius:10px;padding:14px;margin-bottom:18px;}
+    /* CONFIRM MODAL */
+    .confirm-modal-box{background:white;border-radius:18px;padding:36px;max-width:400px;width:90%;text-align:center;animation:popIn 0.3s ease;}
+    /* TOAST */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    /* SPINNER */
+    .spin{width:20px;height:20px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* PROGRESS BAR */
+    .progress-steps{display:flex;align-items:center;gap:0;margin-bottom:24px;}
+    .ps{flex:1;text-align:center;font-size:0.75rem;font-weight:600;color:#9ca3af;position:relative;}
+    .ps.active{color:var(--green-mid);}
+    .ps.done{color:var(--green-light);}
+    .ps-dot{width:28px;height:28px;border-radius:50%;border:2px solid #e5e7eb;background:white;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:0.75rem;font-weight:700;}
+    .ps.active .ps-dot{border-color:var(--green-mid);background:var(--green-mid);color:white;}
+    .ps.done .ps-dot{border-color:var(--green-light);background:var(--green-light);color:white;}
+    .ps-line{height:2px;flex:1;background:#e5e7eb;}
+    .ps-line.done{background:var(--green-light);}
+  </style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav2" style="border-color:rgba(255,255,255,0.3);"><i class="bi bi-list" style="color:white;font-size:1.4rem;"></i></button>
+    <div class="collapse navbar-collapse" id="nav2">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li class="nav-item ms-2"><a class="nav-link" href="login.html" style="color:var(--amber)!important;">Login</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb-bar">
+  <div class="container">
+    <a href="../index.html">Home</a><span>›</span>
+    <a href="equipment.html">Equipment</a><span>›</span>
+    <a href="dashboard.html">Dashboard</a><span>›</span>
+    <span style="color:var(--text-dark);">${name}</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <!-- LEFT -->
+      <div class="col-lg-8">
+        <!-- Gallery -->
+        <div class="gallery-main">
+          🚜
+          <span class="gallery-tag"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Available Now</span>
+        </div>
+        <div class="gallery-thumbs">
+          <div class="thumb active">🚜</div>
+          <div class="thumb">⚙️</div>
+          <div class="thumb">🔧</div>
+          <div class="thumb">📋</div>
+        </div>
+
+        <!-- Detail -->
+        <div class="detail-card mt-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <h2>Mahindra Tractor 45HP</h2>
+            <button onclick="toggleWishDetail(this)" style="background:none;border:none;cursor:pointer;font-size:1.6rem;color:#aaa;" title="Add to wishlist">
+              <i class="bi bi-heart" id="wishIcon"></i>
+            </button>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mb-14">
+            <span class="tag-chip green"><i class="bi bi-geo-alt"></i>Belgaum, Karnataka</span>
+            <span class="tag-chip"><i class="bi bi-calendar3"></i>2022 Model</span>
+            <span class="tag-chip"><i class="bi bi-speedometer2"></i>45 HP</span>
+            <span class="tag-chip green"><i class="bi bi-shield-check"></i>Verified</span>
+          </div>
+          <div class="rating-row">
+            <span class="stars" style="font-size:1.05rem;">★★★★★</span>
+            <strong style="font-size:1rem;">4.8</strong>
+            <span style="color:var(--text-muted);font-size:0.88rem;">(32 reviews)</span>
+            <span style="color:var(--text-muted);font-size:0.88rem;">• 128 rentals completed</span>
+          </div>
+          <div class="price-big mb-18">₹1,200 <span>/ day</span>
+            <span style="font-size:0.9rem;color:var(--text-muted);margin-left:8px;">• Min. 1 day rental</span>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-item"><div class="spec-label">Engine Power</div><div class="spec-value">45 HP</div></div>
+            <div class="spec-item"><div class="spec-label">Fuel Type</div><div class="spec-value">Diesel</div></div>
+            <div class="spec-item"><div class="spec-label">Drive Type</div><div class="spec-value">4WD</div></div>
+            <div class="spec-item"><div class="spec-label">Year</div><div class="spec-value">2022</div></div>
+            <div class="spec-item"><div class="spec-label">Lifting Capacity</div><div class="spec-value">1800 kg</div></div>
+            <div class="spec-item"><div class="spec-label">Transmission</div><div class="spec-value">8F + 2R</div></div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="detail-card mt-4">
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="openTab('desc',this)">Description</button>
+            <button class="tab-btn" onclick="openTab('features',this)">Features</button>
+            <button class="tab-btn" onclick="openTab('reviews',this)">Reviews (32)</button>
+            <button class="tab-btn" onclick="openTab('location',this)">Location</button>
+          </div>
+          <div class="tab-panel active" id="desc">
+            <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.8;margin-bottom:14px;">The Mahindra 575 DI 45HP is one of India's most trusted farm tractors, ideal for all field operations including ploughing, tilling, harvesting, and transportation.</p>
+            <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.8;">The tractor comes with an experienced operator (optional, extra ₹500/day) and can be delivered to your farm gate. Fuel costs are to be borne by the renter.</p>
+          </div>
+          <div class="tab-panel" id="features">
+            <div class="row g-2">
+              <div class="col-6"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;"><i class="bi bi-check-circle-fill" style="color:var(--green-light);"></i><span style="font-size:0.9rem;">Power Steering</span></div></div>
+              <div class="col-6"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;"><i class="bi bi-check-circle-fill" style="color:var(--green-light);"></i><span style="font-size:0.9rem;">Oil Immersed Brakes</span></div></div>
+              <div class="col-6"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;"><i class="bi bi-check-circle-fill" style="color:var(--green-light);"></i><span style="font-size:0.9rem;">3-Point Linkage</span></div></div>
+              <div class="col-6"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;"><i class="bi bi-check-circle-fill" style="color:var(--green-light);"></i><span style="font-size:0.9rem;">PTO Shaft Included</span></div></div>
+              <div class="col-6"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;"><i class="bi bi-check-circle-fill" style="color:var(--green-light);"></i><span style="font-size:0.9rem;">Well Maintained</span></div></div>
+              <div class="col-6"><div style="display:flex;align-items:center;gap:10px;padding:8px 0;"><i class="bi bi-check-circle-fill" style="color:var(--green-light);"></i><span style="font-size:0.9rem;">Farm Delivery Available</span></div></div>
+            </div>
+          </div>
+          <div class="tab-panel" id="reviews">
+            <div class="review-card">
+              <div class="review-author"><div class="rev-avatar">RS</div><div><strong style="font-size:0.93rem;">Ramesh Shinde</strong><div style="color:var(--amber);font-size:0.8rem;">★★★★★ <span style="color:var(--text-muted);">— 2 weeks ago</span></div></div></div>
+              <p>Excellent tractor. Arrived on time and worked perfectly for 3 days of ploughing. The owner was very cooperative.</p>
+            </div>
+            <div class="review-card">
+              <div class="review-author"><div class="rev-avatar">PK</div><div><strong style="font-size:0.93rem;">Priya Kulkarni</strong><div style="color:var(--amber);font-size:0.8rem;">★★★★☆ <span style="color:var(--text-muted);">— 1 month ago</span></div></div></div>
+              <p>Good tractor for rice field work. Slightly older model but runs well. Would rent again next season.</p>
+            </div>
+            <!-- Write a Review (only if logged in) -->
+            <div id="writeReviewSection" style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+              <h6 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:14px;">Write a Review</h6>
+              <div style="margin-bottom:12px;">
+                <span style="font-size:0.85rem;font-weight:600;color:var(--text-dark);display:block;margin-bottom:8px;">Your Rating</span>
+                <div id="starRating" style="display:flex;gap:4px;font-size:1.6rem;cursor:pointer;">
+                  <span onclick="setRating(1)" data-r="1" style="color:#e5e7eb;">★</span>
+                  <span onclick="setRating(2)" data-r="2" style="color:#e5e7eb;">★</span>
+                  <span onclick="setRating(3)" data-r="3" style="color:#e5e7eb;">★</span>
+                  <span onclick="setRating(4)" data-r="4" style="color:#e5e7eb;">★</span>
+                  <span onclick="setRating(5)" data-r="5" style="color:#e5e7eb;">★</span>
+                </div>
+              </div>
+              <textarea id="reviewText" placeholder="Share your experience with this equipment..." style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.9rem;resize:vertical;min-height:100px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--green-mid)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+              <button onclick="submitReview()" style="margin-top:10px;background:var(--green-mid);color:white;border:none;border-radius:8px;padding:10px 22px;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;">Submit Review</button>
+            </div>
+          </div>
+          <div class="tab-panel" id="location">
+            <div style="background:#e8f5ee;border-radius:12px;height:240px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);flex-direction:column;gap:12px;">
+              <i class="bi bi-geo-alt-fill" style="font-size:3rem;color:var(--green-mid);"></i>
+              <div style="text-align:center;">
+                <strong>Belgaum, Karnataka</strong><br/>
+                <span style="color:var(--text-muted);font-size:0.88rem;" id="distanceLabel">Calculating distance...</span><br/>
+                <button onclick="getMyLocation()" style="margin-top:8px;background:var(--green-mid);color:white;border:none;border-radius:7px;padding:7px 16px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.83rem;cursor:pointer;"><i class="bi bi-geo-alt me-1"></i>Use My Location</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owner Card -->
+        <div class="owner-card">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-14">
+              <div class="owner-avatar">VS</div>
+              <div style="margin-left:14px;">
+                <strong style="font-size:1rem;">Vijay Shinde</strong>
+                <div style="color:var(--text-muted);font-size:0.82rem;margin-top:2px;"><i class="bi bi-geo-alt me-1"></i>Belgaum • <i class="bi bi-shield-check ms-1 me-1" style="color:var(--green-light);"></i>Verified • <i class="bi bi-star-fill ms-1 me-1" style="color:var(--amber);"></i>4.9 rating</div>
+                <div style="color:var(--text-muted);font-size:0.82rem;">12 equipment listed • Member since 2022</div>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn-contact" onclick="showToast('Opening chat with Vijay...','info')"><i class="bi bi-chat-dots me-1"></i>Message</button>
+              <button class="btn-contact" onclick="showCallModal()"><i class="bi bi-telephone me-1"></i>Call</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Booking Card -->
+      <div class="col-lg-4">
+        <div class="booking-card">
+          <h4>Book This Equipment</h4>
+          <div class="availability-notice">
+            <i class="bi bi-circle-fill" style="font-size:0.55rem;"></i>
+            Available — Next slot opens today
+          </div>
+
+          <div class="date-group">
+            <label><i class="bi bi-calendar-event me-1"></i>Start Date</label>
+            <input type="date" id="startDate" onchange="calcPrice()"/>
+          </div>
+          <div class="date-group">
+            <label><i class="bi bi-calendar-check me-1"></i>End Date</label>
+            <input type="date" id="endDate" onchange="calcPrice()"/>
+          </div>
+          <div id="dateConflict" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#b91c1c;margin-bottom:12px;">
+            <i class="bi bi-exclamation-circle me-1"></i><span id="dateConflictMsg"></span>
+          </div>
+
+          <div class="date-group">
+            <label><i class="bi bi-tools me-1"></i>Add-ons (optional)</label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+              <label style="display:flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--text-muted);cursor:pointer;">
+                <input type="checkbox" onchange="calcPrice()" value="500" id="operatorAddon" style="accent-color:var(--green-mid);width:16px;height:16px;"> Operator (+₹500/day)
+              </label>
+              <label style="display:flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--text-muted);cursor:pointer;">
+                <input type="checkbox" onchange="calcPrice()" value="200" id="deliveryAddon" style="accent-color:var(--green-mid);width:16px;height:16px;"> Farm Delivery (+₹200 fixed)
+              </label>
+            </div>
+          </div>
+
+          <div class="price-breakdown">
+            <div class="price-row"><span>₹1,200 × <span id="dayCount">0</span> days</span><span id="baseAmt">₹0</span></div>
+            <div class="price-row" id="operatorRow" style="display:none;"><span>Operator</span><span id="operatorAmt">₹0</span></div>
+            <div class="price-row" id="deliveryRow" style="display:none;"><span>Farm Delivery</span><span>₹200</span></div>
+            <div class="price-row"><span>Service Fee (5%)</span><span id="feeAmt">₹0</span></div>
+            <div class="price-row total"><span>Total</span><span id="totalAmt" style="color:var(--green-mid);">₹0</span></div>
+          </div>
+
+          <!-- Coupon -->
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="couponCode" placeholder="Have a coupon?" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;" oninput="this.value=this.value.toUpperCase()"/>
+              <button onclick="applyCoupon()" style="padding:9px 16px;background:var(--green-mid);color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.85rem;cursor:pointer;">Apply</button>
+            </div>
+            <div id="couponMsg" style="font-size:0.78rem;margin-top:6px;display:none;"></div>
+          </div>
+
+          <button class="btn-book" onclick="initiateBooking()" id="bookBtn">
+            <i class="bi bi-calendar-check me-2"></i>Confirm Booking
+          </button>
+          <button class="btn-wishlist" onclick="toggleWishBtn(this)">
+            <i class="bi bi-heart" id="wishBtnIcon"></i>Save to Wishlist
+          </button>
+          <div style="margin-top:14px;text-align:center;">
+            <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.5;">
+              <i class="bi bi-shield-lock me-1"></i>Secure booking • Free cancellation 24h before start date
+            </p>
+          </div>
+          <!-- Recently viewed indicator -->
+          <div style="margin-top:12px;font-size:0.78rem;color:var(--text-muted);text-align:center;">
+            <i class="bi bi-eye me-1"></i><span id="viewCount">24 people</span> viewed this today
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────────────── PAYMENT MODAL ─────────────────────── -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-box">
+    <div class="payment-header">
+      <h5><i class="bi bi-lock-fill me-2" style="color:var(--green-mid);font-size:0.9rem;"></i>Secure Payment</h5>
+      <button onclick="closePayment()" style="background:none;border:none;cursor:pointer;font-size:1.3rem;color:#9ca3af;"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="payment-body">
+      <!-- Progress Steps -->
+      <div class="progress-steps">
+        <div class="ps active" id="ps1"><div class="ps-dot">1</div><div>Booking</div></div>
+        <div class="ps-line" id="pl1"></div>
+        <div class="ps" id="ps2"><div class="ps-dot">2</div><div>Payment</div></div>
+        <div class="ps-line" id="pl2"></div>
+        <div class="ps" id="ps3"><div class="ps-dot">3</div><div>Confirmed</div></div>
+      </div>
+
+      <!-- Step 1: Booking Summary -->
+      <div id="step-booking">
+        <div class="order-summary-mini">
+          <div class="order-row"><span>Equipment</span><span style="font-weight:600;color:var(--text-dark);">Mahindra Tractor 45HP</span></div>
+          <div class="order-row"><span>Dates</span><span id="p-dates" style="font-weight:600;color:var(--text-dark);">–</span></div>
+          <div class="order-row"><span>Duration</span><span id="p-days" style="font-weight:600;color:var(--text-dark);">–</span></div>
+          <div class="order-row"><span>Owner</span><span>Vijay Shinde ✓</span></div>
+          <div class="order-row total"><span>Total Payable</span><span id="p-total" style="color:var(--green-mid);">₹0</span></div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#b45309;margin-bottom:16px;">
+          <i class="bi bi-info-circle me-1"></i>Free cancellation up to 24 hours before start date. After that, 50% refund.
+        </div>
+        <button class="btn-pay-now" onclick="goToPayment()"><i class="bi bi-credit-card me-2"></i>Proceed to Payment</button>
+      </div>
+
+      <!-- Step 2: Payment Methods -->
+      <div id="step-payment" style="display:none;">
+        <div class="order-summary-mini" style="margin-bottom:16px;">
+          <div class="order-row total"><span>Amount to Pay</span><span id="p2-total" style="color:var(--green-mid);">₹0</span></div>
+        </div>
+
+        <p style="font-size:0.88rem;font-weight:600;color:var(--text-dark);margin-bottom:12px;">Choose Payment Method</p>
+
+        <!-- UPI -->
+        <div class="payment-method selected" onclick="selectPayMethod('upi',this)">
+          <input type="radio" name="payMethod" checked/>
+          <div class="payment-method-label"><strong>UPI</strong><span>Google Pay, PhonePe, Paytm, BHIM</span></div>
+          <span class="payment-method-icon">📱</span>
+        </div>
+        <div class="payment-detail-section show" id="upi-section">
+          <p style="font-size:0.83rem;font-weight:600;color:var(--text-dark);margin-bottom:8px;">Select UPI App:</p>
+          <div class="upi-apps">
+            <button class="upi-app-btn active" onclick="selectUPIApp(this,'gpay')">🟢 Google Pay</button>
+            <button class="upi-app-btn" onclick="selectUPIApp(this,'phonepe')">💜 PhonePe</button>
+            <button class="upi-app-btn" onclick="selectUPIApp(this,'paytm')">🔵 Paytm</button>
+            <button class="upi-app-btn" onclick="selectUPIApp(this,'bhim')">🇮🇳 BHIM</button>
+          </div>
+          <input type="text" class="inp-pay" id="upiId" placeholder="Enter UPI ID (e.g. name@upi)" oninput="validateUPIId(this)"/>
+          <div style="font-size:0.78rem;color:#9ca3af;margin-top:-8px;">OR enter your UPI ID manually</div>
+        </div>
+
+        <!-- Card -->
+        <div class="payment-method" onclick="selectPayMethod('card',this)" style="margin-top:10px;">
+          <input type="radio" name="payMethod"/>
+          <div class="payment-method-label"><strong>Credit / Debit Card</strong><span>Visa, Mastercard, RuPay</span></div>
+          <span class="payment-method-icon">💳</span>
+        </div>
+        <div class="payment-detail-section" id="card-section">
+          <input type="text" class="inp-pay" placeholder="Card Number" maxlength="19" oninput="formatCard(this)"/>
+          <input type="text" class="inp-pay" placeholder="Cardholder Name"/>
+          <div class="inp-row">
+            <input type="text" class="inp-pay" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)"/>
+            <input type="text" class="inp-pay" placeholder="CVV" maxlength="3" type="password"/>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" style="accent-color:var(--green-mid);" checked/> Save this card securely
+          </label>
+        </div>
+
+        <!-- Net Banking -->
+        <div class="payment-method" onclick="selectPayMethod('netbanking',this)" style="margin-top:10px;">
+          <input type="radio" name="payMethod"/>
+          <div class="payment-method-label"><strong>Net Banking</strong><span>All major banks supported</span></div>
+          <span class="payment-method-icon">🏦</span>
+        </div>
+        <div class="payment-detail-section" id="netbanking-section">
+          <select class="inp-pay" style="appearance:auto;">
+            <option value="">Select your bank</option>
+            <option>SBI — State Bank of India</option>
+            <option>HDFC Bank</option>
+            <option>ICICI Bank</option>
+            <option>Axis Bank</option>
+            <option>Bank of Baroda</option>
+            <option>Punjab National Bank</option>
+            <option>Canara Bank</option>
+          </select>
+        </div>
+
+        <!-- COD -->
+        <div class="payment-method" onclick="selectPayMethod('cod',this)" style="margin-top:10px;">
+          <input type="radio" name="payMethod"/>
+          <div class="payment-method-label"><strong>Pay on Delivery</strong><span>Cash or UPI at equipment pickup</span></div>
+          <span class="payment-method-icon">💰</span>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button onclick="backToBooking()" style="flex:1;padding:12px;background:#f3f4f6;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">← Back</button>
+          <button class="btn-pay-now" style="flex:2;" onclick="processPayment()" id="payNowBtn">
+            <span class="spin" id="paySpin"></span>
+            <span id="payText"><i class="bi bi-lock me-1"></i>Pay Securely</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Success -->
+      <div id="step-success" style="display:none;">
+        <div class="success-screen">
+          <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+          <h4 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:8px;">Booking Confirmed! 🎉</h4>
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">Your booking for <strong>Mahindra Tractor 45HP</strong> is confirmed. Vijay Shinde will contact you within 2 hours.</p>
+          <div class="booking-id-box">
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:4px;">Booking ID</div>
+            <div style="font-size:1.2rem;font-weight:700;color:var(--green-dark);" id="bookingIdDisplay">–</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Save this for reference</div>
+          </div>
+          <div class="booking-eta">
+            <div style="font-size:0.82rem;color:#b45309;font-weight:600;"><i class="bi bi-clock me-1"></i>Owner will confirm in:</div>
+            <div style="font-size:1.8rem;font-weight:700;color:var(--amber);font-family:'Playfair Display',serif;" id="etaTimer">01:59:59</div>
+            <div style="font-size:0.78rem;color:#b45309;">If not confirmed, booking is auto-cancelled & full refund issued</div>
+          </div>
+          <!-- Tracking steps -->
+          <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:left;margin-bottom:18px;">
+            <div style="font-size:0.85rem;font-weight:600;color:var(--text-dark);margin-bottom:10px;">What happens next?</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:10px;font-size:0.83rem;"><div style="width:24px;height:24px;border-radius:50%;background:var(--green-light);color:white;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">✓</div><span>Booking request sent to Vijay Shinde</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:0.83rem;" id="step2track"><div style="width:24px;height:24px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">2</div><span>Owner confirms & shares contact</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:0.83rem;"><div style="width:24px;height:24px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">3</div><span>Equipment delivered to your farm</span></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button onclick="window.location.href='dashboard.html'" class="btn-pay-now" style="flex:1;"><i class="bi bi-speedometer2 me-1"></i>Dashboard</button>
+            <button onclick="closePayment()" style="flex:1;padding:12px;background:#f3f4f6;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALL MODAL -->
+<div class="modal-overlay" id="callModal">
+  <div class="confirm-modal-box">
+    <i class="bi bi-telephone-fill" style="font-size:2.5rem;color:var(--green-mid);display:block;margin-bottom:14px;"></i>
+    <h5 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:8px;">Call Vijay Shinde</h5>
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">Available Mon–Sat, 8am to 8pm</p>
+    <div style="font-size:1.4rem;font-weight:700;color:var(--green-dark);margin-bottom:20px;letter-spacing:1px;">+91 9876 54 3210</div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeCallModal()" style="flex:1;padding:11px;background:#f3f4f6;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;">Cancel</button>
+      <a href="tel:+919876543210" class="btn-pay-now" style="flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:10px;"><i class="bi bi-telephone-fill"></i>Call Now</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('startDate').min = today;
+document.getElementById('endDate').min = today;
+
+// Already-booked dates (simulated)
+const bookedRanges = [
+  { start: '2024-05-01', end: '2024-05-04' },
+  { start: '2024-05-10', end: '2024-05-12' }
+];
+
+let selectedRating = 0;
+let couponApplied = false;
+let couponDiscount = 0;
+let currentMethod = 'upi';
+
+// Simulate live viewer count
+let viewers = 22 + Math.floor(Math.random()*5);
+setInterval(() => {
+  viewers += (Math.random() > 0.5 ? 1 : -1);
+  viewers = Math.max(15, Math.min(40, viewers));
+  document.getElementById('viewCount').textContent = viewers + ' people';
+}, 8000);
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PRICE CALC
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function calcPrice() {
+  const s = document.getElementById('startDate').value;
+  const e = document.getElementById('endDate').value;
+  const conflict = document.getElementById('dateConflict');
+  conflict.style.display = 'none';
+
+  if (!s || !e) return;
+  if (e < s) {
+    conflict.style.display = 'block';
+    document.getElementById('dateConflictMsg').textContent = 'End date cannot be before start date.';
+    return;
+  }
+
+  // Check against booked ranges
+  for (const r of bookedRanges) {
+    if (!(e < r.start || s > r.end)) {
+      conflict.style.display = 'block';
+      document.getElementById('dateConflictMsg').textContent = `This equipment is already booked from ${r.start} to ${r.end}. Please choose other dates.`;
+      document.getElementById('bookBtn').disabled = true;
+      return;
+    }
+  }
+  document.getElementById('bookBtn').disabled = false;
+
+  const ms   = new Date(e) - new Date(s);
+  const days = Math.max(1, Math.ceil(ms / 86400000) + 1);
+  const operatorOn  = document.getElementById('operatorAddon').checked;
+  const deliveryOn  = document.getElementById('deliveryAddon').checked;
+  const opAmt  = operatorOn  ? 500 * days : 0;
+  const delAmt = deliveryOn  ? 200 : 0;
+  const base   = 1200 * days;
+  const sub    = base + opAmt + delAmt;
+  const disc   = couponApplied ? Math.round(sub * couponDiscount) : 0;
+  const fee    = Math.round((sub - disc) * 0.05);
+  const total  = sub - disc + fee;
+
+  document.getElementById('dayCount').textContent  = days;
+  document.getElementById('baseAmt').textContent   = '₹' + base.toLocaleString();
+  document.getElementById('feeAmt').textContent    = '₹' + fee;
+  document.getElementById('totalAmt').textContent  = '₹' + total.toLocaleString();
+  document.getElementById('operatorRow').style.display  = operatorOn  ? '' : 'none';
+  document.getElementById('operatorAmt').textContent    = '₹' + opAmt.toLocaleString();
+  document.getElementById('deliveryRow').style.display  = deliveryOn  ? '' : 'none';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// COUPON
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const COUPONS = { 'KISAN10': 0.10, 'FIRST20': 0.20, 'FARM15': 0.15 };
+function applyCoupon() {
+  const code = document.getElementById('couponCode').value.trim().toUpperCase();
+  const msg  = document.getElementById('couponMsg');
+  if (COUPONS[code]) {
+    couponApplied = true;
+    couponDiscount = COUPONS[code];
+    msg.style.display = 'block';
+    msg.style.color   = 'var(--green-mid)';
+    msg.textContent   = `✓ Coupon applied! ${couponDiscount*100}% discount`;
+    calcPrice();
+    showToast(`Coupon ${code} applied — ${couponDiscount*100}% off!`, 'success');
+  } else if (code) {
+    msg.style.display = 'block';
+    msg.style.color   = '#ef4444';
+    msg.textContent   = '✗ Invalid coupon code.';
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BOOKING FLOW
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function initiateBooking() {
+  // Check login
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || 'null');
+  if (!user) {
+    showToast('Please login to book equipment.', 'warning');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+    return;
+  }
+  const s = document.getElementById('startDate').value;
+  const e = document.getElementById('endDate').value;
+  if (!s || !e) { showToast('Please select start and end dates.', 'warning'); return; }
+
+  // Populate payment modal
+  const days = parseInt(document.getElementById('dayCount').textContent) || 0;
+  const total = document.getElementById('totalAmt').textContent;
+  document.getElementById('p-dates').textContent = `${s} → ${e}`;
+  document.getElementById('p-days').textContent  = `${days} day${days!==1?'s':''}`;
+  document.getElementById('p-total').textContent = total;
+  document.getElementById('p2-total').textContent = total;
+
+  // Reset to step 1
+  showPayStep('booking');
+  document.getElementById('paymentModal').classList.add('show');
+}
+
+function goToPayment() {
+  showPayStep('payment');
+  markStep(2);
+}
+
+function backToBooking() {
+  showPayStep('booking');
+  markStep(1);
+}
+
+function showPayStep(step) {
+  document.getElementById('step-booking').style.display  = step==='booking'  ? 'block' : 'none';
+  document.getElementById('step-payment').style.display  = step==='payment'  ? 'block' : 'none';
+  document.getElementById('step-success').style.display  = step==='success'  ? 'block' : 'none';
+}
+
+function markStep(n) {
+  for (let i=1;i<=3;i++) {
+    const el = document.getElementById('ps'+i);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+    if (i < 3) document.getElementById('pl'+i).className = 'ps-line' + (i < n ? ' done' : '');
+  }
+}
+
+async function processPayment() {
+  document.getElementById('paySpin').style.display = 'block';
+  document.getElementById('payText').style.display = 'none';
+  document.getElementById('payNowBtn').disabled = true;
+
+  // UPI ID validation
+  if (currentMethod === 'upi') {
+    const upiVal = document.getElementById('upiId').value.trim();
+    const sel    = document.querySelector('.upi-app-btn.active');
+    if (!upiVal && !sel) {
+      showToast('Please select a UPI app or enter UPI ID.', 'warning');
+      document.getElementById('paySpin').style.display = 'none';
+      document.getElementById('payText').style.display = 'flex';
+      document.getElementById('payNowBtn').disabled = false;
+      return;
+    }
+  }
+
+  await new Promise(r => setTimeout(r, 2000)); // Simulate payment processing
+
+  // Generate booking details
+  const bookingId = 'KY-' + new Date().getFullYear() + '-' + Math.floor(10000 + Math.random()*90000);
+  document.getElementById('bookingIdDisplay').textContent = '#' + bookingId;
+
+  // Save to localStorage
+  const bookings = JSON.parse(localStorage.getItem('ky_bookings') || '[]');
+  bookings.push({
+    id: bookingId,
+    equipment: 'Mahindra Tractor 45HP',
+    owner: 'Vijay Shinde',
+    start: document.getElementById('startDate').value,
+    end: document.getElementById('endDate').value,
+    total: document.getElementById('totalAmt').textContent,
+    status: 'pending',
+    bookedAt: new Date().toISOString(),
+    paymentMethod: currentMethod
+  });
+  localStorage.setItem('ky_bookings', JSON.stringify(bookings));
+
+  markStep(3);
+  showPayStep('success');
+  showToast('Payment successful! Booking confirmed 🎉', 'success', 5000);
+  startETATimer(2*60*60); // 2 hours
+  
+  // Simulate owner confirmation after 8s
+  setTimeout(() => {
+    const s2 = document.getElementById('step2track');
+    if (s2) {
+      s2.querySelector('div').style.background = 'var(--green-light)';
+      s2.querySelector('div').style.color = 'white';
+      s2.querySelector('div').textContent = '✓';
+      showToast('Vijay Shinde confirmed your booking! 🌾', 'success', 6000);
+    }
+  }, 8000);
+}
+
+let etaInterval;
+function startETATimer(seconds) {
+  clearInterval(etaInterval);
+  etaInterval = setInterval(() => {
+    const h = String(Math.floor(seconds/3600)).padStart(2,'0');
+    const m = String(Math.floor((seconds%3600)/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    const el = document.getElementById('etaTimer');
+    if (el) el.textContent = `${h}:${m}:${s}`;
+    if (--seconds < 0) { clearInterval(etaInterval); if(el) el.textContent = 'Time expired'; }
+  }, 1000);
+}
+
+function closePayment() {
+  document.getElementById('paymentModal').classList.remove('show');
+  clearInterval(etaInterval);
+  document.getElementById('paySpin').style.display = 'none';
+  document.getElementById('payText').style.display = 'flex';
+  document.getElementById('payNowBtn').disabled = false;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PAYMENT METHOD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function selectPayMethod(type, card) {
+  currentMethod = type;
+  document.querySelectorAll('.payment-method').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.payment-detail-section').forEach(s => s.classList.remove('show'));
+  card.classList.add('selected');
+  const sec = document.getElementById(type+'-section');
+  if (sec) sec.classList.add('show');
+}
+
+function selectUPIApp(btn, app) {
+  document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(`Opening ${btn.textContent.trim()}...`, 'info', 2000);
+}
+
+function formatCard(inp) {
+  let v = inp.value.replace(/\D/g,'').substring(0,16);
+  inp.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+
+function formatExpiry(inp) {
+  let v = inp.value.replace(/\D/g,'').substring(0,4);
+  if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+  inp.value = v;
+}
+
+function validateUPIId(inp) {
+  const valid = /^[\w.-]+@[\w]+$/.test(inp.value);
+  inp.style.borderColor = inp.value ? (valid ? 'var(--green-mid)' : '#ef4444') : 'var(--border)';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// REVIEWS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function setRating(n) {
+  selectedRating = n;
+  document.querySelectorAll('#starRating span').forEach((s,i) => s.style.color = i < n ? 'var(--amber)' : '#e5e7eb');
+}
+
+function submitReview() {
+  if (!selectedRating) { showToast('Please select a rating.', 'warning'); return; }
+  const text = document.getElementById('reviewText').value.trim();
+  if (!text) { showToast('Please write your review.', 'warning'); return; }
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || 'null');
+  if (!user) { showToast('Please login to submit a review.', 'warning'); return; }
+  // Add review to DOM
+  const rc = document.createElement('div');
+  rc.className = 'review-card';
+  rc.innerHTML = `<div class="review-author"><div class="rev-avatar">${user.avatar||'U'}</div><div><strong style="font-size:0.93rem;">${user.name}</strong><div style="color:var(--amber);font-size:0.8rem;">${'★'.repeat(selectedRating)}${'☆'.repeat(5-selectedRating)} <span style="color:var(--text-muted);">— just now</span></div></div></div><p>${text}</p>`;
+  document.getElementById('reviews').insertBefore(rc, document.getElementById('writeReviewSection'));
+  document.getElementById('reviewText').value = '';
+  selectedRating = 0;
+  document.querySelectorAll('#starRating span').forEach(s => s.style.color = '#e5e7eb');
+  showToast('Review submitted! Thank you 🙏', 'success');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOCATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function getMyLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported.', 'error'); return; }
+  showToast('Getting your location...', 'info', 2000);
+  navigator.geolocation.getCurrentPosition(pos => {
+    // Simulate distance calc (Belgaum coords: 15.8497, 74.4977)
+    const dist = (Math.random()*12 + 2).toFixed(1);
+    document.getElementById('distanceLabel').textContent = `~${dist} km from your location`;
+    showToast(`Distance calculated: ${dist} km away`, 'success');
+  }, () => showToast('Could not get location. Please allow location access.', 'warning'));
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MISC
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function toggleWishDetail(btn) {
+  const icon = document.getElementById('wishIcon');
+  const on = icon.className === 'bi bi-heart-fill';
+  icon.className = on ? 'bi bi-heart' : 'bi bi-heart-fill';
+  btn.style.color = on ? '#aaa' : '#ef4444';
+  showToast(on ? 'Removed from wishlist' : 'Added to wishlist ❤️', on ? 'info' : 'success', 2000);
+}
+
+function toggleWishBtn(btn) {
+  const icon = document.getElementById('wishBtnIcon');
+  const on = icon.className === 'bi bi-heart-fill';
+  icon.className = on ? 'bi bi-heart' : 'bi bi-heart-fill';
+  btn.style.color = on ? '' : '#ef4444';
+  btn.style.borderColor = on ? '' : '#ef4444';
+  showToast(on ? 'Removed from wishlist' : 'Added to wishlist ❤️', on ? 'info' : 'success', 2000);
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showCallModal() { document.getElementById('callModal').style.display = 'flex'; }
+function closeCallModal() { document.getElementById('callModal').style.display = 'none'; }
+
+function showToast(msg, type='success', duration=4000) {
+  const icons = { success:'bi-check-circle-fill', error:'bi-x-circle-fill', warning:'bi-exclamation-triangle-fill', info:'bi-info-circle-fill' };
+  const colors = { success:'var(--green-mid)', error:'#ef4444', warning:'#f59e0b', info:'#3b82f6' };
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  t.innerHTML = `<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
+</script>
+</body>
+</html>

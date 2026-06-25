@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;--error:#dc2626;--success:#16a34a;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);min-height:100vh;display:flex;flex-direction:column;}
+    .navbar{background:var(--green-dark);padding:16px 0;box-shadow:0 2px 16px rgba(0,0,0,0.25);}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .progress-wrap{background:var(--white);border-bottom:1px solid var(--border);padding:16px 0;}
+    .step-progress{display:flex;align-items:center;justify-content:center;gap:0;max-width:520px;margin:0 auto;}
+    .step-dot{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;flex:1;}
+    .step-dot .dot{width:36px;height:36px;border-radius:50%;background:#e5e7eb;border:2px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:#9ca3af;transition:all 0.3s;z-index:1;}
+    .step-dot.active .dot{background:var(--green-mid);border-color:var(--green-mid);color:white;}
+    .step-dot.done .dot{background:var(--green-light);border-color:var(--green-light);color:white;}
+    .step-dot .label{font-size:0.72rem;font-weight:600;color:#9ca3af;white-space:nowrap;}
+    .step-dot.active .label{color:var(--green-mid);}
+    .step-dot.done .label{color:var(--green-light);}
+    .step-line{height:2px;flex:1;background:#e5e7eb;margin-bottom:20px;transition:background 0.3s;}
+    .step-line.done{background:var(--green-light);}
+    .reg-wrapper{flex:1;display:flex;align-items:stretch;}
+    .left-panel{width:42%;background:linear-gradient(155deg,rgba(26,58,42,0.95) 0%,rgba(45,106,79,0.9) 100%),url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=900&q=80') center/cover no-repeat;display:flex;flex-direction:column;justify-content:center;padding:50px;position:relative;overflow:hidden;}
+    .left-panel::before{content:'';position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(233,168,36,0.1) 0%,transparent 70%);}
+    .left-panel h2{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--white);line-height:1.2;margin-bottom:16px;position:relative;z-index:1;}
+    .left-panel h2 span{color:var(--amber);}
+    .left-panel>p{color:rgba(255,255,255,0.7);font-size:0.95rem;line-height:1.75;margin-bottom:30px;position:relative;z-index:1;}
+    .role-info-cards{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;}
+    .role-info-card{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;gap:14px;transition:all 0.3s;}
+    .role-info-card.highlighted{background:rgba(82,183,136,0.15);border-color:var(--green-light);}
+    .role-info-card .icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .role-info-card .icon.farmer{background:rgba(233,168,36,0.25);color:var(--amber);}
+    .role-info-card .icon.owner{background:rgba(82,183,136,0.25);color:var(--green-light);}
+    .role-info-card .content h6{color:var(--white);font-weight:700;font-size:0.93rem;margin-bottom:4px;}
+    .role-info-card .content p{color:rgba(255,255,255,0.6);font-size:0.82rem;margin:0;line-height:1.5;}
+    .stats-row{display:flex;gap:0;margin-top:30px;position:relative;z-index:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;overflow:hidden;}
+    .stat-item{flex:1;text-align:center;padding:16px 8px;}
+    .stat-item:not(:last-child){border-right:1px solid rgba(255,255,255,0.1);}
+    .stat-item h4{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--amber);margin-bottom:2px;}
+    .stat-item p{font-size:0.72rem;color:rgba(255,255,255,0.55);margin:0;font-weight:500;}
+    .right-panel{flex:1;background:var(--white);display:flex;align-items:flex-start;justify-content:center;padding:40px 32px;overflow-y:auto;}
+    .form-box{width:100%;max-width:480px;padding-bottom:30px;}
+    .form-box .top-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--green-dark);margin-bottom:4px;}
+    .form-box .top-logo span{color:var(--green-light);}
+    .form-box h3{font-family:'Playfair Display',serif;font-size:1.85rem;font-weight:900;color:var(--text-dark);margin-bottom:4px;}
+    .form-box .sub{color:var(--text-muted);font-size:0.92rem;margin-bottom:28px;}
+    .form-box .sub a{color:var(--green-mid);font-weight:600;text-decoration:none;}
+    .step-panel{display:none;}
+    .step-panel.active{display:block;}
+    .role-cards{display:flex;gap:14px;margin-bottom:24px;}
+    .role-card{flex:1;border:2px solid var(--border);border-radius:14px;padding:20px 14px;text-align:center;cursor:pointer;transition:all 0.2s;background:#f9fafb;}
+    .role-card i{font-size:2rem;color:#9ca3af;display:block;margin-bottom:10px;transition:color 0.2s;}
+    .role-card h6{font-weight:700;font-size:0.95rem;color:var(--text-dark);margin-bottom:4px;}
+    .role-card p{font-size:0.78rem;color:var(--text-muted);margin:0;line-height:1.5;}
+    .role-card.active{border-color:var(--green-mid);background:rgba(45,106,79,0.06);}
+    .role-card.active i{color:var(--green-mid);}
+    .role-card:hover:not(.active){border-color:var(--green-light);background:rgba(82,183,136,0.04);}
+    .input-group-custom{margin-bottom:18px;}
+    .input-group-custom label{display:block;font-size:0.87rem;font-weight:600;color:var(--text-dark);margin-bottom:7px;}
+    .input-group-custom label .req{color:#ef4444;margin-left:3px;}
+    .input-wrap{position:relative;}
+    .input-wrap .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:1rem;pointer-events:none;}
+    .input-wrap input,.input-wrap select,.input-wrap textarea{width:100%;padding:12px 14px 12px 42px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.93rem;color:var(--text-dark);background:#f9fafb;transition:all 0.2s;outline:none;appearance:none;}
+    .input-wrap input:focus,.input-wrap select:focus,.input-wrap textarea:focus{border-color:var(--green-mid);background:var(--white);box-shadow:0 0 0 3px rgba(45,106,79,0.1);}
+    .input-wrap input.err{border-color:var(--error);background:#fff8f8;}
+    .err-msg{font-size:0.78rem;color:var(--error);margin-top:4px;display:none;}
+    .err-msg.show{display:block;}
+    .toggle-password{position:absolute;right:14px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:#9ca3af;font-size:1rem;padding:0;transition:color 0.2s;}
+    .toggle-password:hover{color:var(--green-mid);}
+    .strength-bar{display:flex;gap:4px;margin-top:8px;}
+    .strength-bar .bar{flex:1;height:4px;border-radius:2px;background:#e5e7eb;transition:background 0.3s;}
+    .strength-label{font-size:0.78rem;margin-top:4px;color:var(--text-muted);}
+    .check-group{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;}
+    .check-group input[type="checkbox"]{width:17px;height:17px;accent-color:var(--green-mid);margin-top:2px;flex-shrink:0;cursor:pointer;}
+    .check-group label{font-size:0.87rem;color:var(--text-muted);cursor:pointer;line-height:1.5;}
+    .check-group label a{color:var(--green-mid);font-weight:600;text-decoration:none;}
+    .form-nav{display:flex;gap:12px;margin-top:8px;}
+    .btn-back{flex:1;padding:12px;background:#f3f4f6;color:var(--text-dark);border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+    .btn-back:hover{background:#e5e7eb;}
+    .btn-next,.btn-submit{flex:2;padding:13px;background:var(--green-mid);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.97rem;font-weight:700;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(45,106,79,0.28);}
+    .btn-next:hover,.btn-submit:hover{background:var(--green-dark);transform:translateY(-1px);}
+    .btn-submit-full{width:100%;padding:13px;background:var(--green-mid);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.97rem;font-weight:700;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(45,106,79,0.28);}
+    .btn-submit-full:hover{background:var(--green-dark);transform:translateY(-1px);}
+    .alert-custom{padding:12px 16px;border-radius:10px;font-size:0.88rem;margin-bottom:18px;display:none;align-items:center;gap:10px;}
+    .alert-custom.show{display:flex;}
+    .alert-custom.err-alert{background:#fef2f2;border:1px solid #fecaca;color:var(--error);}
+    .alert-custom.suc-alert{background:#f0fdf4;border:1px solid #bbf7d0;color:var(--success);}
+    .success-screen{text-align:center;padding:30px 10px;}
+    .success-icon{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--green-mid),var(--green-light));display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:white;margin:0 auto 20px;box-shadow:0 8px 28px rgba(45,106,79,0.35);}
+    .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;}
+    .divider hr{flex:1;border-color:var(--border);margin:0;}
+    .divider span{font-size:0.82rem;color:var(--text-muted);}
+    .input-row{display:flex;gap:14px;}
+    .input-row .input-group-custom{flex:1;}
+    /* Phone OTP verification */
+    .otp-verify-row{display:flex;gap:8px;align-items:flex-end;margin-top:-10px;margin-bottom:18px;}
+    .otp-mini-inputs{display:flex;gap:6px;}
+    .otp-mini-inputs input{width:38px;height:40px;text-align:center;font-size:1.1rem;font-weight:700;border:1.5px solid var(--border);border-radius:8px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color 0.2s;}
+    .otp-mini-inputs input:focus{border-color:var(--green-mid);}
+    .btn-send-otp{padding:9px 14px;background:var(--green-mid);color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.83rem;cursor:pointer;white-space:nowrap;}
+    .verified-badge{display:none;background:rgba(82,183,136,0.1);border:1px solid var(--green-light);color:var(--green-mid);padding:5px 12px;border-radius:100px;font-size:0.8rem;font-weight:600;}
+    /* Avatar picker */
+    .avatar-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+    .avatar-opt{width:48px;height:48px;border-radius:50%;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.4rem;transition:all 0.2s;background:#f3f4f6;}
+    .avatar-opt.selected,.avatar-opt:hover{border-color:var(--green-mid);background:rgba(45,106,79,0.08);}
+    /* Password tips */
+    .pass-tips{background:#f9fafb;border-radius:8px;padding:10px 14px;margin-top:8px;font-size:0.78rem;display:none;}
+    .pass-tips.show{display:block;}
+    .tip{display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#9ca3af;}
+    .tip.ok{color:var(--green-mid);}
+    /* Toast */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:900px){.left-panel{display:none;}.right-panel{padding:30px 18px;}}
+    @media(max-width:480px){.role-cards{flex-direction:column;}.input-row{flex-direction:column;gap:0;}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <div class="ms-auto d-flex gap-2 align-items-center">
+      <span style="color:rgba(255,255,255,0.6);font-size:0.88rem;">Already a member?</span>
+      <a href="login.html" style="border:1.5px solid var(--amber);color:var(--amber);font-weight:700;font-size:0.88rem;padding:7px 18px;border-radius:7px;text-decoration:none;">Sign In</a>
+    </div>
+  </div>
+</nav>
+
+<!-- STEP PROGRESS -->
+<div class="progress-wrap">
+  <div class="step-progress" id="stepProgress">
+    <div class="step-dot active" id="sdot1"><div class="dot" id="dot1">1</div><div class="label">Role</div></div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="sdot2"><div class="dot" id="dot2">2</div><div class="label">Personal</div></div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-dot" id="sdot3"><div class="dot" id="dot3">3</div><div class="label">Farm / Owner</div></div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-dot" id="sdot4"><div class="dot" id="dot4">4</div><div class="label">Account</div></div>
+  </div>
+</div>
+
+<div class="reg-wrapper">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <h2>Join <span>KisanYantra</span> Today</h2>
+    <p>Register in under 2 minutes and start accessing affordable farm equipment across Karnataka.</p>
+    <div class="role-info-cards">
+      <div class="role-info-card highlighted" id="leftFarmerCard">
+        <div class="icon farmer"><i class="bi bi-person-fill"></i></div>
+        <div class="content"><h6>Register as a Farmer</h6><p>Browse & rent equipment near your farm at affordable daily rates.</p></div>
+      </div>
+      <div class="role-info-card" id="leftOwnerCard">
+        <div class="icon owner"><i class="bi bi-tools"></i></div>
+        <div class="content"><h6>Register as Equipment Owner</h6><p>List your idle equipment and earn extra income every month.</p></div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><h4>500+</h4><p>Equipment</p></div>
+      <div class="stat-item"><h4>10K+</h4><p>Farmers</p></div>
+      <div class="stat-item"><h4>28</h4><p>Districts</p></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="form-box">
+      <div class="top-logo">Kisan<span>Yantra</span></div>
+      <h3>Create Account</h3>
+      <p class="sub">Already registered? <a href="login.html">Sign in here</a></p>
+
+      <div class="alert-custom err-alert" id="alertBox">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span id="alertMsg">Please fill all required fields.</span>
+      </div>
+
+      <!-- ══ STEP 1: ROLE ══ -->
+      <div class="step-panel active" id="step1">
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:18px;font-weight:500;">Who are you registering as?</p>
+        <div class="role-cards">
+          <div class="role-card active" id="cardFarmer" onclick="selectRegRole('farmer')">
+            <i class="bi bi-person-fill"></i><h6>Farmer</h6><p>I want to rent equipment for my farm</p>
+          </div>
+          <div class="role-card" id="cardOwner" onclick="selectRegRole('owner')">
+            <i class="bi bi-tools"></i><h6>Equipment Owner</h6><p>I want to list & rent out my equipment</p>
+          </div>
+        </div>
+        <!-- Avatar row -->
+        <p style="font-size:0.87rem;font-weight:600;color:var(--text-dark);margin-bottom:10px;">Choose your avatar</p>
+        <div class="avatar-row" id="avatarRow">
+          <div class="avatar-opt selected" onclick="selectAvatar(this,'🧑‍🌾')">🧑‍🌾</div>
+          <div class="avatar-opt" onclick="selectAvatar(this,'👨‍🌾')">👨‍🌾</div>
+          <div class="avatar-opt" onclick="selectAvatar(this,'👩‍🌾')">👩‍🌾</div>
+          <div class="avatar-opt" onclick="selectAvatar(this,'🧑‍💼')">🧑‍💼</div>
+          <div class="avatar-opt" onclick="selectAvatar(this,'👨‍💼')">👨‍💼</div>
+          <div class="avatar-opt" onclick="selectAvatar(this,'🤠')">🤠</div>
+        </div>
+        <div class="form-nav">
+          <button class="btn-next" onclick="goStep(2)">Continue <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 2: PERSONAL INFO ══ -->
+      <div class="step-panel" id="step2">
+        <div class="input-row">
+          <div class="input-group-custom">
+            <label>First Name <span class="req">*</span></label>
+            <div class="input-wrap"><i class="bi bi-person icon"></i><input type="text" id="firstName" placeholder="Ramesh"/></div>
+            <div class="err-msg" id="firstNameErr">Enter your first name.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>Last Name <span class="req">*</span></label>
+            <div class="input-wrap"><i class="bi bi-person icon"></i><input type="text" id="lastName" placeholder="Shinde"/></div>
+            <div class="err-msg" id="lastNameErr">Enter your last name.</div>
+          </div>
+        </div>
+
+        <div class="input-group-custom">
+          <label>Mobile Number <span class="req">*</span></label>
+          <div class="input-wrap"><i class="bi bi-telephone icon"></i><input type="tel" id="mobile" placeholder="9876543210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"/></div>
+          <div class="err-msg" id="mobileErr">Enter a valid 10-digit mobile number.</div>
+        </div>
+        <!-- OTP Verification row -->
+        <div class="otp-verify-row" id="otpVerifyRow" style="display:none;">
+          <div class="otp-mini-inputs">
+            <input type="text" maxlength="1" oninput="miniOtpMove(this,0)"/>
+            <input type="text" maxlength="1" oninput="miniOtpMove(this,1)"/>
+            <input type="text" maxlength="1" oninput="miniOtpMove(this,2)"/>
+            <input type="text" maxlength="1" oninput="miniOtpMove(this,3)"/>
+            <input type="text" maxlength="1" oninput="miniOtpMove(this,4)"/>
+            <input type="text" maxlength="1" oninput="miniOtpMove(this,5)"/>
+          </div>
+          <button onclick="verifyMobileOTP()" class="btn-send-otp" style="background:var(--green-mid);">Verify</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:-10px;margin-bottom:18px;">
+          <button class="btn-send-otp" id="sendMobileOtp" onclick="sendMobileOTP()"><i class="bi bi-send me-1"></i>Send OTP</button>
+          <button class="btn-send-otp" id="skipOtpBtn" onclick="skipMobileOTP()" style="background:var(--amber);color:var(--green-dark);"><i class="bi bi-skip-forward me-1"></i>Skip OTP</button>
+          <div class="verified-badge" id="mobileVerifiedBadge"><i class="bi bi-check-circle me-1"></i>Verified</div>
+          <span id="otpCountdownMini" style="font-size:0.78rem;color:var(--text-muted);display:none;"></span>
+        </div>
+
+        <div class="input-group-custom">
+          <label>Email Address <span class="req">*</span></label>
+          <div class="input-wrap"><i class="bi bi-envelope icon"></i><input type="email" id="regEmail" placeholder="yourname@email.com" onblur="checkEmailTaken()"/></div>
+          <div class="err-msg" id="regEmailErr">Enter a valid email address.</div>
+          <div id="emailTakenMsg" style="font-size:0.78rem;color:#ef4444;margin-top:4px;display:none;"><i class="bi bi-exclamation-circle me-1"></i>This email is already registered. <a href="login.html" style="color:var(--green-mid);">Sign in?</a></div>
+        </div>
+
+        <div class="input-group-custom">
+          <label>District / City <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="bi bi-geo-alt icon"></i>
+            <select id="district">
+              <option value="">Select your district</option>
+              <option>Bangalore Rural</option><option>Belgaum</option><option>Bellary</option>
+              <option>Bidar</option><option>Bijapur</option><option>Chamarajanagar</option>
+              <option>Chikkaballapur</option><option>Chikkamagaluru</option><option>Chitradurga</option>
+              <option>Dakshina Kannada</option><option>Davanagere</option><option>Dharwad</option>
+              <option>Gadag</option><option>Hassan</option><option>Haveri</option><option>Hubli</option>
+              <option>Kolar</option><option>Koppal</option><option>Mandya</option><option>Mysore</option>
+              <option>Raichur</option><option>Tumkur</option><option>Udupi</option>
+              <option>Uttara Kannada</option><option>Vijayapura</option>
+            </select>
+          </div>
+          <div class="err-msg" id="districtErr">Please select your district.</div>
+        </div>
+
+        <!-- Auto-detect location -->
+        <div style="margin-top:-10px;margin-bottom:18px;">
+          <button onclick="autoDetectLocation()" style="background:none;border:none;color:var(--green-mid);font-size:0.83rem;font-weight:600;cursor:pointer;padding:0;font-family:'DM Sans',sans-serif;"><i class="bi bi-geo-alt me-1"></i>Auto-detect my location</button>
+        </div>
+
+        <div class="form-nav">
+          <button class="btn-back" onclick="goStep(1)"><i class="bi bi-arrow-left me-1"></i>Back</button>
+          <button class="btn-next" onclick="validateStep2()">Next <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 3: FARM / OWNER DETAILS ══ -->
+      <div class="step-panel" id="step3">
+        <!-- Farmer fields -->
+        <div id="farmerFields">
+          <div class="input-group-custom">
+            <label>Farm Size (in Acres) <span class="req">*</span></label>
+            <div class="input-wrap"><i class="bi bi-grid-1x2 icon"></i><input type="number" id="farmSize" placeholder="e.g. 5" min="0.5" step="0.5"/></div>
+            <div class="err-msg" id="farmSizeErr">Enter a valid farm size.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>Main Crop Type <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="bi bi-flower2 icon"></i>
+              <select id="cropType">
+                <option value="">Select crop type</option>
+                <option>Wheat</option><option>Rice / Paddy</option><option>Maize / Corn</option>
+                <option>Sugarcane</option><option>Cotton</option><option>Groundnut</option>
+                <option>Soybean</option><option>Sunflower</option><option>Ragi</option>
+                <option>Jowar</option><option>Vegetables</option><option>Fruits / Horticulture</option><option>Other</option>
+              </select>
+            </div>
+            <div class="err-msg" id="cropErr">Please select your crop type.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>How many seasons do you farm? <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="bi bi-calendar3 icon"></i>
+              <select id="seasons">
+                <option value="">Select seasons</option>
+                <option value="1">1 season/year</option>
+                <option value="2">2 seasons/year</option>
+                <option value="3">3 seasons/year (year-round)</option>
+              </select>
+            </div>
+            <div class="err-msg" id="seasonErr">Please select seasons.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>Preferred Equipment <span style="font-weight:400;color:var(--text-muted);">(optional)</span></label>
+            <div class="input-wrap">
+              <i class="bi bi-tools icon"></i>
+              <select id="prefEquip">
+                <option value="">Select equipment type</option>
+                <option>Tractor</option><option>Harvester</option><option>Tiller / Cultivator</option>
+                <option>Sprayer</option><option>Irrigation Equipment</option><option>Plough</option>
+                <option>Seeder</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owner fields -->
+        <div id="ownerFields" style="display:none;">
+          <div class="input-group-custom">
+            <label>Business / Farm Name <span class="req">*</span></label>
+            <div class="input-wrap"><i class="bi bi-building icon"></i><input type="text" id="businessName" placeholder="e.g. Shinde Agro Services"/></div>
+            <div class="err-msg" id="businessErr">Enter your business/farm name.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>Number of Equipment You Own <span class="req">*</span></label>
+            <div class="input-wrap"><i class="bi bi-hash icon"></i><input type="number" id="equipCount" placeholder="e.g. 3" min="1"/></div>
+            <div class="err-msg" id="equipCountErr">Enter a valid number.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>Equipment Types You Own <span class="req">*</span></label>
+            <div class="input-wrap">
+              <i class="bi bi-tools icon"></i>
+              <select id="ownerEquipType">
+                <option value="">Select primary equipment type</option>
+                <option>Tractor</option><option>Harvester</option><option>Tiller / Cultivator</option>
+                <option>Sprayer</option><option>Irrigation Equipment</option><option>Plough</option>
+                <option>Seeder</option><option>Multiple Types</option>
+              </select>
+            </div>
+            <div class="err-msg" id="ownerEquipErr">Please select equipment type.</div>
+          </div>
+          <div class="input-group-custom">
+            <label>GST Number <span style="font-weight:400;color:var(--text-muted);">(optional)</span></label>
+            <div class="input-wrap"><i class="bi bi-file-earmark-text icon"></i><input type="text" id="gstNumber" placeholder="e.g. 29AAAAA0000A1Z5" maxlength="15" oninput="this.value=this.value.toUpperCase()"/></div>
+          </div>
+        </div>
+
+        <div class="form-nav">
+          <button class="btn-back" onclick="goStep(2)"><i class="bi bi-arrow-left me-1"></i>Back</button>
+          <button class="btn-next" onclick="validateStep3()">Next <i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- ══ STEP 4: ACCOUNT SETUP ══ -->
+      <div class="step-panel" id="step4">
+        <!-- Password pattern visual -->
+        <div style="background:linear-gradient(135deg,#f0fdf4,#ecfdf5);border:1px solid #bbf7d0;border-radius:12px;padding:16px;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <i class="bi bi-shield-lock" style="color:var(--green-mid);font-size:1.2rem;"></i>
+            <span style="font-weight:700;color:var(--green-dark);font-size:0.9rem;">Create Password or Skip</span>
+          </div>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
+            <strong>Option 1:</strong> Create a password with at least 8 characters (with letters, numbers, symbols)<br/>
+            <strong>Option 2:</strong> Skip password - you'll login with OTP only (no password needed)
+          </div>
+        </div>
+
+        <div class="input-group-custom">
+          <label>Create Password <span style="font-weight:400;color:var(--text-muted);">(optional - or skip below)</span></label>
+          <div class="input-wrap">
+            <i class="bi bi-lock icon"></i>
+            <input type="password" id="regPass" placeholder="Min. 8 characters (or leave empty to skip)" oninput="checkStrength(this.value)" onfocus="document.getElementById('passTips').classList.add('show')" onblur="document.getElementById('passTips').classList.remove('show')"/>
+            <button type="button" class="toggle-password" onclick="togglePwd('regPass',this)"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="strength-bar" id="strengthBar">
+            <div class="bar" id="bar1"></div><div class="bar" id="bar2"></div>
+            <div class="bar" id="bar3"></div><div class="bar" id="bar4"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+          <div class="pass-tips" id="passTips">
+            <div class="tip" id="t-len"><i class="bi bi-x-circle me-1"></i>At least 8 characters</div>
+            <div class="tip" id="t-upper"><i class="bi bi-x-circle me-1"></i>One uppercase letter</div>
+            <div class="tip" id="t-num"><i class="bi bi-x-circle me-1"></i>One number</div>
+            <div class="tip" id="t-special"><i class="bi bi-x-circle me-1"></i>One special character (@#$%&*)</div>
+          </div>
+          <!-- Visual Password Pattern -->
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:0.75rem;background:#f3f4f6;padding:4px 8px;border-radius:6px;color:var(--text-muted);">A-Z (uppercase)</span>
+            <span style="font-size:0.75rem;background:#f3f4f6;padding:4px 8px;border-radius:6px;color:var(--text-muted);">0-9 (number)</span>
+            <span style="font-size:0.75rem;background:#f3f4f6;padding:4px 8px;border-radius:6px;color:var(--text-muted);">@#$%&*</span>
+          </div>
+        </div>
+
+        <!-- Skip Password Option -->
+        <div style="margin-bottom:18px;">
+          <button onclick="skipPassword()" style="background:rgba(233,168,36,0.15);border:1px dashed var(--amber);border-radius:10px;padding:12px 16px;width:100%;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;color:var(--green-dark);display:flex;align-items:center;justify-content:center;gap:8px;">
+            <i class="bi bi-skip-forward-btn"></i>Skip Password - Login with OTP Only
+          </button>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;text-align:center;">You'll receive a 6-digit OTP on your mobile to login each time</p>
+        </div>
+
+        <div class="input-group-custom" id="confirmPassGroup">
+          <label>Confirm Password <span class="req">*</span></label>
+          <div class="input-wrap">
+            <i class="bi bi-lock-fill icon"></i>
+            <input type="password" id="regPassConf" placeholder="Re-enter your password" oninput="checkMatch()"/>
+            <button type="button" class="toggle-password" onclick="togglePwd('regPassConf',this)"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="err-msg" id="regPassConfErr">Passwords do not match.</div>
+          <div id="matchOk" style="font-size:0.78rem;color:var(--green-mid);margin-top:4px;display:none;"><i class="bi bi-check-circle me-1"></i>Passwords match!</div>
+        </div>
+
+        <div class="input-group-custom">
+          <label>Referral Code <span style="font-weight:400;color:var(--text-muted);">(optional)</span></label>
+          <div class="input-wrap"><i class="bi bi-person-plus icon"></i><input type="text" id="referralCode" placeholder="Enter referral code" oninput="this.value=this.value.toUpperCase()" onblur="checkReferral()"/></div>
+          <div id="referralMsg" style="font-size:0.78rem;margin-top:4px;display:none;"></div>
+        </div>
+
+        <div class="check-group">
+          <input type="checkbox" id="terms"/>
+          <label for="terms">I agree to KisanYantra's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+        <div class="err-msg" id="termsErr" style="margin-top:-12px;margin-bottom:14px;">You must accept the terms to continue.</div>
+
+        <div class="check-group">
+          <input type="checkbox" id="newsletter" checked/>
+          <label for="newsletter">Send me seasonal crop tips and equipment deals via WhatsApp/SMS</label>
+        </div>
+
+        <div class="form-nav">
+          <button class="btn-back" onclick="goStep(3)"><i class="bi bi-arrow-left me-1"></i>Back</button>
+          <button class="btn-next" id="submitBtn" onclick="submitForm()">
+            <div class="spinner" id="regSpinner"></div>
+            <span id="submitText">Create Account <i class="bi bi-check-circle"></i></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ SUCCESS ══ -->
+      <div class="step-panel" id="stepSuccess">
+        <div class="success-screen">
+          <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+          <h3 style="font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:10px;">Welcome to KisanYantra! 🌾</h3>
+          <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;margin-bottom:20px;">Your account has been created successfully. You can now browse and book equipment near your farm.</p>
+          <div style="background:#f9fafb;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left;">
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;font-weight:600;">Your Account Summary</div>
+            <div id="summaryContent" style="font-size:0.88rem;color:var(--text-dark);display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <a href="dashboard.html" class="btn-submit-full" style="text-decoration:none;"><i class="bi bi-speedometer2"></i>Go to Dashboard</a>
+          <div style="margin-top:14px;"><a href="../index.html" style="color:var(--text-muted);font-size:0.88rem;text-decoration:none;">← Back to Home</a></div>
+        </div>
+      </div>
+
+      <div class="mt-3 text-center" id="loginLinkRow">
+        <span style="font-size:0.88rem;color:var(--text-muted);">Already have an account? <a href="login.html" style="color:var(--green-mid);font-weight:700;text-decoration:none;">Sign In</a></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let currentStep = 1;
+let regRole = 'farmer';
+let selectedAvatarEmoji = '🧑‍🌾';
+let mobileVerified = false;
+let miniOTP = '';
+let passwordSkipped = false;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK IF ALREADY LOGGED IN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+window.onload = function() {
+  const user = JSON.parse(localStorage.getItem('ky_user') || sessionStorage.getItem('ky_user') || 'null');
+  if (user) {
+    showToast(`You're already logged in as ${user.name}. Redirecting...`, 'info');
+    setTimeout(() => window.location.href = 'dashboard.html', 2000);
+  }
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TOAST
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showToast(msg, type='success', duration=4000) {
+  const icons = {success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
+  const colors = {success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  t.innerHTML = `<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ROLE SELECTION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function selectRegRole(role) {
+  regRole = role;
+  document.getElementById('cardFarmer').classList.toggle('active', role==='farmer');
+  document.getElementById('cardOwner').classList.toggle('active', role==='owner');
+  document.getElementById('leftFarmerCard').classList.toggle('highlighted', role==='farmer');
+  document.getElementById('leftOwnerCard').classList.toggle('highlighted', role==='owner');
+  document.getElementById('dot3').parentElement.querySelector('.label').textContent = role==='farmer' ? 'Farm Info' : 'Owner Info';
+}
+
+function selectAvatar(el, emoji) {
+  selectedAvatarEmoji = emoji;
+  document.querySelectorAll('.avatar-opt').forEach(a => a.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// OTP (MOBILE)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function sendMobileOTP() {
+  const phone = document.getElementById('mobile').value.trim();
+  if (!/^\d{10}$/.test(phone)) {
+    document.getElementById('mobileErr').classList.add('show');
+    return;
+  }
+  document.getElementById('mobileErr').classList.remove('show');
+  miniOTP = Math.floor(100000 + Math.random()*900000).toString();
+  document.getElementById('otpVerifyRow').style.display = 'flex';
+  document.getElementById('sendMobileOtp').disabled = true;
+  document.getElementById('otpCountdownMini').style.display = 'inline';
+  showToast(`OTP sent to +91 ${phone}. Demo OTP: ${miniOTP}`, 'info', 8000);
+  let t = 60;
+  const ti = setInterval(() => {
+    document.getElementById('otpCountdownMini').textContent = `Resend in ${t}s`;
+    if (--t < 0) { clearInterval(ti); document.getElementById('sendMobileOtp').disabled = false; document.getElementById('otpCountdownMini').style.display='none'; }
+  }, 1000);
+}
+
+function miniOtpMove(el, idx) {
+  el.value = el.value.replace(/\D/g,'');
+  const inputs = document.querySelectorAll('#otpVerifyRow .otp-mini-inputs input');
+  if (el.value && idx < 5) inputs[idx+1].focus();
+  if (el.value==='' && idx > 0) inputs[idx-1].focus();
+}
+
+function verifyMobileOTP() {
+  const inputs = document.querySelectorAll('#otpVerifyRow .otp-mini-inputs input');
+  const entered = [...inputs].map(i=>i.value).join('');
+  if (entered === miniOTP) {
+    mobileVerified = true;
+    document.getElementById('otpVerifyRow').style.display = 'none';
+    document.getElementById('sendMobileOtp').style.display = 'none';
+    document.getElementById('skipOtpBtn').style.display = 'none';
+    document.getElementById('mobileVerifiedBadge').style.display = 'inline-flex';
+    showToast('Mobile number verified! ✓', 'success', 2000);
+  } else {
+    showToast('Incorrect OTP. Try again.', 'error');
+    inputs.forEach(i => { i.style.borderColor='#ef4444'; i.value=''; });
+    inputs[0].focus();
+    setTimeout(() => inputs.forEach(i => i.style.borderColor=''), 1500);
+  }
+}
+
+function skipMobileOTP() {
+  mobileVerified = true;
+  document.getElementById('otpVerifyRow').style.display = 'none';
+  document.getElementById('sendMobileOtp').style.display = 'none';
+  document.getElementById('skipOtpBtn').style.display = 'none';
+  document.getElementById('mobileVerifiedBadge').style.display = 'inline-flex';
+  document.getElementById('mobileVerifiedBadge').innerHTML = '<i class="bi bi-skip-forward-circle me-1"></i>Skipped';
+  showToast('OTP verification skipped. You can continue.', 'info', 2000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STEP NAVIGATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function goStep(n) {
+  document.getElementById('step'+currentStep).classList.remove('active');
+  document.getElementById('sdot'+currentStep).classList.remove('active');
+  if (n > currentStep) {
+    document.getElementById('sdot'+currentStep).classList.add('done');
+    document.getElementById('dot'+currentStep).innerHTML = '<i class="bi bi-check-lg"></i>';
+    document.getElementById('line'+currentStep)?.classList.add('done');
+  } else {
+    document.getElementById('sdot'+currentStep).classList.remove('done');
+    document.getElementById('dot'+currentStep).textContent = currentStep;
+    document.getElementById('line'+(currentStep-1))?.classList.remove('done');
+  }
+  currentStep = n;
+  document.getElementById('step'+currentStep).classList.add('active');
+  document.getElementById('sdot'+currentStep).classList.add('active');
+  document.getElementById('sdot'+currentStep).classList.remove('done');
+  if (currentStep===3) {
+    document.getElementById('farmerFields').style.display = regRole==='farmer' ? 'block':'none';
+    document.getElementById('ownerFields').style.display  = regRole==='owner'  ? 'block':'none';
+  }
+  document.querySelector('.right-panel').scrollTo({top:0,behavior:'smooth'});
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// VALIDATION: STEP 2
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function validateStep2() {
+  let ok = true;
+  function chk(id, errId, test) {
+    const el=document.getElementById(id), em=document.getElementById(errId);
+    el.classList.remove('err'); em.classList.remove('show');
+    if (!test(el.value)) { el.classList.add('err'); em.classList.add('show'); ok=false; }
+  }
+  chk('firstName','firstNameErr', v=>v.trim().length>=2);
+  chk('lastName', 'lastNameErr',  v=>v.trim().length>=2);
+  chk('mobile',   'mobileErr',    v=>/^\d{10}$/.test(v.trim()));
+  chk('regEmail', 'regEmailErr',  v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()));
+  chk('district', 'districtErr',  v=>v!=='');
+  if (ok) goStep(3);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// VALIDATION: STEP 3
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function validateStep3() {
+  let ok = true;
+  function chk(id, errId, test) {
+    const el=document.getElementById(id), em=document.getElementById(errId);
+    if(!el||!em) return;
+    el.classList.remove('err'); em.classList.remove('show');
+    if (!test(el.value)) { el.classList.add('err'); em.classList.add('show'); ok=false; }
+  }
+  if (regRole==='farmer') {
+    chk('farmSize','farmSizeErr', v=>v>0);
+    chk('cropType','cropErr',     v=>v!=='');
+    chk('seasons', 'seasonErr',   v=>v!=='');
+  } else {
+    chk('businessName',  'businessErr',   v=>v.trim().length>=2);
+    chk('equipCount',    'equipCountErr', v=>v>0);
+    chk('ownerEquipType','ownerEquipErr', v=>v!=='');
+  }
+  if (ok) goStep(4);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// EMAIL TAKEN CHECK
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const TAKEN_EMAILS = ['ramesh@email.com','owner@email.com','admin@kisanyantra.in'];
+function checkEmailTaken() {
+  const v = document.getElementById('regEmail').value.trim().toLowerCase();
+  const msg = document.getElementById('emailTakenMsg');
+  msg.style.display = TAKEN_EMAILS.includes(v) ? 'block' : 'none';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOCATION AUTO-DETECT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function autoDetectLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported.','error'); return; }
+  showToast('Detecting location...','info',2000);
+  navigator.geolocation.getCurrentPosition(pos => {
+    // Simulate reverse geocode
+    const districts = ['Belgaum','Dharwad','Hubli','Gadag','Haveri'];
+    const detected = districts[Math.floor(Math.random()*districts.length)];
+    const sel = document.getElementById('district');
+    for (let o of sel.options) { if (o.value===detected) { sel.value=detected; break; } }
+    showToast(`Location detected: ${detected} ✓`,'success');
+  }, () => showToast('Location access denied.','warning'));
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// PASSWORD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function checkStrength(val) {
+  const bars = ['bar1','bar2','bar3','bar4'].map(id=>document.getElementById(id));
+  const label = document.getElementById('strengthLabel');
+  bars.forEach(b=>b.style.background='#e5e7eb');
+  let score=0;
+  const checks = [ [/^.{8,}$/, 't-len'], [/[A-Z]/, 't-upper'], [/[0-9]/, 't-num'], [/[^A-Za-z0-9]/, 't-special'] ];
+  checks.forEach(([re,id],i) => {
+    const ok = re.test(val);
+    if(ok) score++;
+    const tip = document.getElementById(id);
+    tip.className = ok ? 'tip ok' : 'tip';
+    tip.innerHTML = `<i class="bi ${ok?'bi-check-circle':'bi-x-circle'} me-1"></i>${tip.textContent.replace(/^[✓✗] /,'')}`;
+  });
+  const colors=['#ef4444','#f59e0b','#3b82f6','#22c55e'];
+  const labels=['Weak','Fair','Good','Strong'];
+  for(let i=0;i<score;i++) bars[i].style.background=colors[score-1];
+  label.textContent = score>0 ? 'Strength: '+labels[score-1] : '';
+  label.style.color = score>0 ? colors[score-1] : '';
+}
+
+function checkMatch() {
+  const p1=document.getElementById('regPass').value;
+  const p2=document.getElementById('regPassConf').value;
+  document.getElementById('matchOk').style.display = (p2 && p1===p2) ? 'block':'none';
+}
+
+function checkReferral() {
+  const code = document.getElementById('referralCode').value.trim();
+  const msg = document.getElementById('referralMsg');
+  if (!code) { msg.style.display='none'; return; }
+  const valid = ['KISAN100','FRIEND50','AGRO25'].includes(code);
+  msg.style.display='block';
+  msg.style.color = valid ? 'var(--green-mid)':'#ef4444';
+  msg.innerHTML = valid ? `<i class="bi bi-check-circle me-1"></i>Valid! ₹${code==='KISAN100'?100:code==='FRIEND50'?50:25} credit added on first booking.` : '<i class="bi bi-x-circle me-1"></i>Invalid referral code.';
+}
+
+function togglePwd(id, btn) {
+  const inp=document.getElementById(id);
+  inp.type = inp.type==='password' ? 'text':'password';
+  btn.querySelector('i').className = inp.type==='password' ? 'bi bi-eye':'bi bi-eye-slash';
+}
+
+function skipPassword() {
+  passwordSkipped = true;
+  document.getElementById('regPass').value = '';
+  document.getElementById('regPassConf').value = '';
+  document.getElementById('confirmPassGroup').style.display = 'none';
+  document.getElementById('strengthBar').style.display = 'none';
+  document.getElementById('strengthLabel').textContent = '';
+  document.getElementById('passTips').style.display = 'none';
+  showToast('Password skipped! OTP-based login enabled.', 'success', 3000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SUBMIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function submitForm() {
+  let ok=true;
+  function chk(id,errId,test) {
+    const el=document.getElementById(id), em=document.getElementById(errId);
+    if(!el||!em) return;
+    el.classList.remove('err'); em.classList.remove('show');
+    if (!test(el.value)) { el.classList.add('err'); em.classList.add('show'); ok=false; }
+  }
+  // Password validation - skip if passwordSkipped is true
+  if (!passwordSkipped) {
+    chk('regPass',    'regPassErr',     v=>v.length>=8);
+    chk('regPassConf','regPassConfErr', v=>v===document.getElementById('regPass').value);
+  }
+  const terms=document.getElementById('terms');
+  document.getElementById('termsErr').classList.remove('show');
+  if (!terms.checked) { document.getElementById('termsErr').classList.add('show'); ok=false; }
+  if (!ok) return;
+
+  document.getElementById('regSpinner').style.display='block';
+  document.getElementById('submitText').style.display='none';
+  document.getElementById('submitBtn').disabled=true;
+
+  await new Promise(r=>setTimeout(r,1800));
+
+  // Create user object
+  const firstName = document.getElementById('firstName').value;
+  const lastName  = document.getElementById('lastName').value;
+  const email     = document.getElementById('regEmail').value;
+  const district  = document.getElementById('district').value;
+  const newUser = {
+    name: `${firstName} ${lastName}`,
+    email,
+    role: regRole,
+    avatar: (firstName[0]+lastName[0]).toUpperCase(),
+    avatarEmoji: selectedAvatarEmoji,
+    district,
+    token: 'reg_token_'+Date.now(),
+    joinedAt: new Date().toISOString()
+  };
+  sessionStorage.setItem('ky_user', JSON.stringify(newUser));
+  sessionStorage.setItem('ky_token', newUser.token);
+
+  // Build summary
+  const cropOrBiz = regRole==='farmer'
+    ? `Crop: ${document.getElementById('cropType').value || 'Not specified'} | Farm: ${document.getElementById('farmSize').value||'?'} acres`
+    : `Business: ${document.getElementById('businessName').value} | Equipment: ${document.getElementById('equipCount').value} units`;
+
+  document.getElementById('summaryContent').innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;"><strong style="min-width:80px;color:var(--text-muted);">Name</strong><span>${newUser.name}</span></div>
+    <div style="display:flex;gap:8px;align-items:center;"><strong style="min-width:80px;color:var(--text-muted);">Role</strong><span style="background:rgba(45,106,79,0.1);color:var(--green-mid);padding:2px 10px;border-radius:100px;font-size:0.82rem;font-weight:600;">${regRole==='farmer'?'🌾 Farmer':'🔧 Equipment Owner'}</span></div>
+    <div style="display:flex;gap:8px;align-items:center;"><strong style="min-width:80px;color:var(--text-muted);">District</strong><span>${district}</span></div>
+    <div style="display:flex;gap:8px;align-items:center;"><strong style="min-width:80px;color:var(--text-muted);">Details</strong><span style="font-size:0.83rem;">${cropOrBiz}</span></div>
+  `;
+
+  // Show success
+  document.getElementById('step4').classList.remove('active');
+  document.getElementById('sdot4').classList.add('done');
+  document.getElementById('dot4').innerHTML='<i class="bi bi-check-lg"></i>';
+  document.getElementById('line3').classList.add('done');
+  document.getElementById('stepSuccess').classList.add('active');
+  document.getElementById('loginLinkRow').style.display='none';
+  showToast(`Welcome, ${firstName}! Account created 🌾`, 'success', 5000);
+}
+
+// Focus icon highlight
+document.querySelectorAll('.input-wrap input,.input-wrap select').forEach(inp => {
+  inp.addEventListener('focus', () => { const ic=inp.parentElement.querySelector('.icon'); if(ic) ic.style.color='var(--green-mid)'; });
+  inp.addEventListener('blur',  () => { const ic=inp.parentElement.querySelector('.icon'); if(ic) ic.style.color='#9ca3af'; });
+});
+</script>
+</body>
+</html>

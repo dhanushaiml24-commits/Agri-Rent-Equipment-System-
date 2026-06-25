@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cart — KisanYantra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f5f7f5;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:14px 0;position:sticky;top:0;z-index:1000;}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--amber)!important;}
+    .navbar-brand span{color:var(--green-light);}
+    .nav-link{color:rgba(255,255,255,0.85)!important;font-weight:500;font-size:0.9rem;}
+    .page-header{background:linear-gradient(135deg,var(--green-dark) 0%,var(--green-mid) 100%);padding:32px 0;position:relative;overflow:hidden;}
+    .page-header::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:30px;background:#f5f7f5;clip-path:ellipse(55% 100% at 50% 100%);}
+    .page-header h1{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:white;margin-bottom:4px;}
+    .page-header p{color:rgba(255,255,255,0.7);font-size:0.9rem;margin:0;}
+    .breadcrumb-item a{color:var(--amber);text-decoration:none;font-size:0.85rem;}
+    .breadcrumb-item.active{color:rgba(255,255,255,0.6);font-size:0.85rem;}
+    .cart-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:24px;}
+    .cart-items{background:white;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,0.04);overflow:hidden;}
+    .cart-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .cart-header h5{font-weight:700;margin:0;}
+    .cart-count{font-size:0.85rem;color:var(--text-muted);}
+    .cart-item{display:grid;grid-template-columns:100px 1fr auto;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border);align-items:center;}
+    .cart-item:last-child{border-bottom:none;}
+    .cart-img{width:100px;height:80px;background:linear-gradient(135deg,#e8f5ee,#c8e6c9);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+    .cart-info h6{font-weight:600;margin-bottom:4px;font-size:0.95rem;}
+    .cart-info .meta{font-size:0.82rem;color:var(--text-muted);}
+    .cart-info .price{font-size:1.1rem;font-weight:700;color:var(--green-mid);margin-top:6px;}
+    .qty-controls{display:flex;align-items:center;gap:8px;margin-top:8px;}
+    .qty-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:6px;background:white;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+    .qty-btn:hover{background:#f5f5f5;}
+    .qty-value{font-weight:600;min-width:30px;text-align:center;}
+    .cart-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+    .btn-remove{background:none;border:none;color:#9ca3af;cursor:pointer;font-size:0.8rem;padding:4px;}
+    .btn-remove:hover{color:#ef4444;}
+    .btn-move{background:none;border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:0.8rem;cursor:pointer;}
+    .btn-move:hover{border-color:var(--green-mid);color:var(--green-mid);}
+    /* ORDER SUMMARY */
+    .order-summary{background:white;border-radius:14px;padding:24px;box-shadow:0 1px 4px rgba(0,0,0,0.04);position:sticky;top:90px;height:fit-content;}
+    .summary-title{font-weight:700;font-size:1.1rem;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+    .summary-row{display:flex;justify-content:space-between;padding:8px 0;font-size:0.92rem;}
+    .summary-row.total{font-weight:700;font-size:1.1rem;padding-top:12px;margin-top:8px;border-top:1px solid var(--border);color:var(--green-mid);}
+    .coupon-section{margin:16px 0;padding:14px;background:#f9fafb;border-radius:10px;}
+    .coupon-input{display:flex;gap:8px;}
+    .coupon-input input{flex:1;border:1.5px solid var(--border);border-radius:6px;padding:8px 12px;font-size:0.88rem;}
+    .coupon-input input:focus{outline:none;border-color:var(--green-mid);}
+    .btn-apply{background:var(--green-mid);color:white;border:none;border-radius:6px;padding:8px 14px;font-size:0.85rem;font-weight:600;}
+    .btn-checkout{width:100%;background:var(--amber);color:var(--green-dark);border:none;border-radius:8px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .btn-checkout:hover{background:var(--amber-light);transform:translateY(-1px);}
+    .secure-note{display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-muted);margin-top:12px;justify-content:center;}
+    .secure-note i{color:var(--green-mid);}
+    /* EMPTY CART */
+    .empty-cart{text-align:center;padding:60px 20px;}
+    .empty-icon{font-size:5rem;margin-bottom:16px;}
+    .empty-cart h4{font-family:'Playfair Display',serif;color:var(--green-dark);margin-bottom:8px;}
+    .empty-cart p{color:var(--text-muted);font-size:0.95rem;margin-bottom:20px;}
+    .btn-browse{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:12px 28px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}
+    /* TOAST */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:768px){.cart-layout{grid-template-columns:1fr;}.cart-item{grid-template-columns:80px 1fr;}.order-summary{position:static;}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" href="cart.html">Cart</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container" style="position:relative;z-index:1;">
+    <nav aria-label="breadcrumb" style="margin-bottom:10px;">
+      <ol class="breadcrumb" style="background:none;padding:0;margin:0;">
+        <li class="breadcrumb-item"><a href="../index.html">Home</a></li>
+        <li class="breadcrumb-item active">Cart</li>
+      </ol>
+    </nav>
+    <h1>My Cart</h1>
+    <p id="cartSubtitle">Review items before checkout</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:60px;">
+  <div class="cart-layout" id="cartLayout">
+    <!-- Cart items -->
+    <div class="cart-items">
+      <div class="cart-header">
+        <h5><i class="bi bi-cart3 me-2"></i>Cart Items</h5>
+        <span class="cart-count" id="cartCount">0 items</span>
+      </div>
+      <div id="cartItemsContainer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+    <!-- Order Summary -->
+    <div class="order-summary" id="orderSummary">
+      <div class="summary-title">Order Summary</div>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="subtotal">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Rental Days</span>
+        <span id="rentalDays">0 days</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery Charge</span>
+        <span id="deliveryCharge">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Service Fee</span>
+        <span id="serviceFee">₹0</span>
+      </div>
+      <div class="summary-row" id="discountRow" style="display:none;color:#059669;">
+        <span>Discount</span>
+        <span id="discountAmount">-₹0</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span id="totalAmount">₹0</span>
+      </div>
+
+      <!-- Coupon -->
+      <div class="coupon-section">
+        <div style="font-size:0.85rem;font-weight:600;margin-bottom:8px;">Apply Coupon</div>
+        <div class="coupon-input">
+          <input type="text" id="couponInput" placeholder="Enter coupon code"/>
+          <button class="btn-apply" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="couponMsg" style="font-size:0.78rem;margin-top:6px;"></div>
+      </div>
+
+      <!-- Checkout Button -->
+      <button class="btn-checkout" onclick="proceedToCheckout()">
+        Proceed to Checkout
+        <i class="bi bi-arrow-right"></i>
+      </button>
+      <div class="secure-note">
+        <i class="bi bi-shield-lock-fill"></i>
+        Secure payment powered by Razorpay
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-cart" id="emptyCart" style="display:none;">
+    <div class="empty-icon">🛒</div>
+    <h4>Your cart is empty</h4>
+    <p>Browse equipment and add items to your cart</p>
+    <a href="equipment.html" class="btn-browse"><i class="bi bi-search"></i>Browse Equipment</a>
+  </div>
+</div>
+
+<script>
+const PRODUCTS = [
+  {id:1,name:'Mahindra Tractor 45HP',emoji:'🚜',category:'Tractor',district:'Belgaum',price:1200,owner:'Vijay Shinde',rating:4.8},
+  {id:2,name:'Rotary Tiller Heavy Duty',emoji:'⚙️',category:'Tiller',district:'Dharwad',price:650,owner:'Anand Kulkarni',rating:4.5},
+  {id:3,name:'Power Sprayer 16L',emoji:'💨',category:'Sprayer',district:'Gadag',price:350,owner:'Ravi Hegde',rating:4.6},
+  {id:4,name:'Drip Irrigation Kit',emoji:'💧',category:'Irrigation',district:'Hubli',price:400,owner:'Suresh Patil',rating:4.3},
+];
+
+let cart = JSON.parse(localStorage.getItem('ky_cart') || '[]');
+let appliedCoupon = null;
+
+function renderCart() {
+  const container = document.getElementById('cartItemsContainer');
+  const layout = document.getElementById('cartLayout');
+  const empty = document.getElementById('emptyCart');
+  const count = document.getElementById('cartCount');
+  const subtitle = document.getElementById('cartSubtitle');
+
+  if (!cart.length) {
+    layout.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+
+  layout.style.display = 'grid';
+  empty.style.display = 'none';
+  count.textContent = `${cart.length} item${cart.length > 1 ? 's' : ''}`;
+  subtitle.textContent = `${cart.length} item${cart.length > 1 ? 's' : ''} in your cart`;
+
+  let subtotal = 0;
+  container.innerHTML = cart.map((item, index) => {
+    subtotal += item.price * item.qty;
+    return `
+      <div class="cart-item">
+        <a href="equipment-detail.html?id=${item.id}" style="text-decoration:none;color:inherit;">
+          <div class="cart-img">${item.emoji}</div>
+        </a>
+        <div class="cart-info">
+          <a href="equipment-detail.html?id=${item.id}" style="text-decoration:none;color:inherit;">
+            <h6>${item.name}</h6>
+          </a>
+          <div class="meta"><i class="bi bi-geo-alt"></i> ${item.district} • ${item.owner}</div>
+          <div class="price">₹${item.price}<span style="font-size:0.8rem;font-weight:400;color:var(--text-muted);">/day</span></div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="updateQty(${index},-1)">−</button>
+            <span class="qty-value">${item.qty}</span>
+            <button class="qty-btn" onclick="updateQty(${index},1)">+</button>
+            <span style="font-size:0.8rem;color:var(--text-muted);margin-left:4px;">day(s)</span>
+          </div>
+        </div>
+        <div class="cart-actions">
+          <button class="btn-remove" onclick="removeItem(${index})"><i class="bi bi-trash"></i></button>
+          <button class="btn-move" onclick="moveToWishlist(${item.id},${index})"><i class="bi bi-heart"></i> Wishlist</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const delivery = subtotal > 1000 ? 0 : 200;
+  const serviceFee = Math.round(subtotal * 0.05);
+  let discount = 0;
+  if (appliedCoupon) {
+    discount = appliedCoupon.type === 'percent' ? Math.min(subtotal * appliedCoupon.value / 100, appliedCoupon.max || 500) : appliedCoupon.value;
+  }
+
+  const total = subtotal + delivery + serviceFee - discount;
+
+  document.getElementById('subtotal').textContent = `₹${subtotal}`;
+  document.getElementById('rentalDays').textContent = `${cart.reduce((a,c) => a + c.qty, 0)} days`;
+  document.getElementById('deliveryCharge').textContent = delivery === 0 ? 'FREE' : `₹${delivery}`;
+  document.getElementById('serviceFee').textContent = `₹${serviceFee}`;
+
+  if (discount > 0) {
+    document.getElementById('discountRow').style.display = 'flex';
+    document.getElementById('discountAmount').textContent = `-₹${Math.round(discount)}`;
+  } else {
+    document.getElementById('discountRow').style.display = 'none';
+  }
+
+  document.getElementById('totalAmount').textContent = `₹${Math.round(total)}`;
+}
+
+function updateQty(index, delta) {
+  cart[index].qty = Math.max(1, cart[index].qty + delta);
+  localStorage.setItem('ky_cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  localStorage.setItem('ky_cart', JSON.stringify(cart));
+  renderCart();
+  updateCartBadge();
+  showToast('Item removed from cart', 'info');
+}
+
+function moveToWishlist(id, index) {
+  let wishlist = JSON.parse(localStorage.getItem('ky_wishlist') || '[]');
+  if (!wishlist.includes(id)) wishlist.push(id);
+  localStorage.setItem('ky_wishlist', JSON.stringify(wishlist));
+  removeItem(index);
+  showToast('Moved to wishlist', 'success');
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  const coupons = {
+    'SUMMER20': {type:'percent',value:20,max:500},
+    'NEWUSER100': {type:'flat',value:100},
+    'TRACTOR15': {type:'percent',value:15,max:1000}
+  };
+  const msg = document.getElementById('couponMsg');
+  if (coupons[code]) {
+    appliedCoupon = coupons[code];
+    msg.textContent = `✓ Coupon applied! ${appliedCoupon.type === 'percent' ? appliedCoupon.value + '%' : '₹' + appliedCoupon.value} off`;
+    msg.style.color = '#059669';
+    renderCart();
+  } else if (code) {
+    appliedCoupon = null;
+    msg.textContent = 'Invalid coupon code';
+    msg.style.color = '#ef4444';
+    renderCart();
+  }
+}
+
+function proceedToCheckout() {
+  if (!cart.length) { showToast('Cart is empty', 'warning'); return; }
+  const user = JSON.parse(localStorage.getItem('ky_user') || 'null');
+  if (!user) { window.location.href = 'login.html?redirect=cart.html'; return; }
+  window.location.href = 'checkout.html';
+}
+
+function updateCartBadge() {
+  const carts = JSON.parse(localStorage.getItem('ky_cart') || '[]');
+  const badge = parent.document.getElementById('cartBadge') || document.getElementById('cartBadge');
+}
+
+function showToast(msg,type='success') {
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi bi-check-circle-fill" style="color:${colors[type]};font-size:1rem;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+renderCart();
+</script>
+</body>
+</html>

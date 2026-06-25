@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KisanYantra — Agricultural Equipment Rental</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--soil:#8b5e3c;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#5a5a5a;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.5;}
+    /* NAVBAR */
+    .navbar{background:var(--green-dark);padding:18px 0;position:sticky;top:0;z-index:1000;box-shadow:0 2px 20px rgba(0,0,0,0.3);}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:var(--amber)!important;letter-spacing:-0.5px;}
+    .navbar-brand span{color:var(--green-light);}
+    .nav-link{color:rgba(255,255,255,0.85)!important;font-weight:500;font-size:0.95rem;margin:0 6px;transition:color 0.2s;letter-spacing:0.3px;}
+    .nav-link:hover{color:var(--amber)!important;}
+    .btn-nav-login{background:transparent;border:1.5px solid var(--amber);color:var(--amber)!important;border-radius:6px;padding:7px 20px;font-weight:600;transition:all 0.25s;}
+    .btn-nav-login:hover{background:var(--amber);color:var(--green-dark)!important;}
+    .btn-nav-register{background:var(--amber);border:none;color:var(--green-dark)!important;border-radius:6px;padding:7px 20px;font-weight:700;transition:all 0.25s;}
+    .btn-nav-register:hover{background:var(--amber-light);transform:translateY(-1px);}
+    .btn-nav-logout{color:rgba(255,255,255,0.7)!important;font-weight:500;font-size:0.9rem;transition:color 0.2s;}
+    .btn-nav-logout:hover{color:var(--amber)!important;}
+    /* USER NAV */
+    .user-nav-pill{display:none;align-items:center;gap:8px;background:rgba(82,183,136,0.2);border:1px solid var(--green-light);border-radius:100px;padding:6px 14px;cursor:pointer;text-decoration:none;}
+    .user-nav-pill.show{display:flex;}
+    .user-nav-pill span{color:white;font-size:0.88rem;font-weight:600;}
+    .user-nav-pill .uavatar{width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--green-dark);font-weight:700;font-size:0.78rem;display:flex;align-items:center;justify-content:center;}
+    /* HERO */
+    .hero{min-height:92vh;background:linear-gradient(135deg,rgba(26,58,42,0.93) 0%,rgba(45,106,79,0.82) 60%,rgba(82,183,136,0.5) 100%),url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1600&q=80') center/cover no-repeat;display:flex;align-items:center;position:relative;overflow:hidden;}
+    .hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:80px;background:var(--cream);clip-path:ellipse(55% 100% at 50% 100%);}
+    .hero-badge{display:inline-block;background:rgba(233,168,36,0.18);border:1px solid var(--amber);color:var(--amber-light);font-size:0.78rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 18px;border-radius:100px;margin-bottom:22px;animation:fadeUp 0.6s ease both;}
+    .hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,6vw,5.2rem);font-weight:900;color:var(--white);line-height:1.08;margin-bottom:24px;animation:fadeUp 0.7s ease 0.1s both;}
+    .hero h1 .highlight{color:var(--amber);position:relative;display:inline-block;}
+    .hero h1 .highlight::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:4px;background:var(--amber);border-radius:2px;opacity:0.4;}
+    .hero p{color:rgba(255,255,255,0.82);font-size:1.15rem;max-width:540px;line-height:1.75;margin-bottom:36px;animation:fadeUp 0.8s ease 0.2s both;}
+    .hero-cta{display:flex;gap:16px;flex-wrap:wrap;animation:fadeUp 0.9s ease 0.3s both;}
+    .btn-primary-custom{background:var(--amber);color:var(--green-dark);font-weight:700;font-size:1rem;padding:14px 34px;border-radius:8px;border:none;text-decoration:none;transition:all 0.25s;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(233,168,36,0.4);}
+    .btn-primary-custom:hover{background:var(--amber-light);transform:translateY(-2px);box-shadow:0 6px 28px rgba(233,168,36,0.5);color:var(--green-dark);}
+    .btn-outline-custom{background:transparent;color:var(--white);font-weight:600;font-size:1rem;padding:13px 30px;border-radius:8px;border:2px solid rgba(255,255,255,0.5);text-decoration:none;transition:all 0.25s;display:inline-flex;align-items:center;gap:8px;}
+    .btn-outline-custom:hover{border-color:var(--white);background:rgba(255,255,255,0.1);color:var(--white);}
+    .hero-stats{background:rgba(255,255,255,0.1);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:28px 32px;animation:fadeUp 1s ease 0.4s both;}
+    .stat-item h3{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--amber);line-height:1;}
+    .stat-item p{color:rgba(255,255,255,0.7);font-size:0.82rem;margin:0;font-weight:500;}
+    .stat-divider{width:1px;background:rgba(255,255,255,0.2);margin:0 20px;}
+    /* SEARCH BAR */
+    .search-bar-wrap{background:var(--white);border-radius:14px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 36px rgba(0,0,0,0.18);max-width:540px;margin-top:36px;animation:fadeUp 1s ease 0.5s both;}
+    .search-bar-wrap input{border:none;outline:none;flex:1;font-size:0.95rem;color:var(--text-dark);font-family:'DM Sans',sans-serif;background:transparent;}
+    .search-bar-wrap input::placeholder{color:#aaa;}
+    .btn-search{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:10px 22px;font-weight:600;font-size:0.9rem;cursor:pointer;transition:background 0.2s;white-space:nowrap;}
+    .btn-search:hover{background:var(--green-dark);}
+    /* SECTION */
+    .section-label{font-size:0.78rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--green-mid);margin-bottom:12px;}
+    .section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;color:var(--green-dark);line-height:1.15;}
+    /* HOW IT WORKS */
+    .how-it-works{background:var(--cream);padding:100px 0 80px;position:relative;z-index:1;}
+    .step-card{text-align:center;padding:36px 28px;border-radius:16px;background:var(--white);box-shadow:0 2px 20px rgba(26,58,42,0.07);border:1px solid rgba(82,183,136,0.15);transition:all 0.3s ease;height:100%;position:relative;}
+    .step-card:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(26,58,42,0.14);border-color:var(--green-light);}
+    .step-number{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--green-mid),var(--green-light));color:white;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 4px 16px rgba(45,106,79,0.3);}
+    .step-icon{font-size:2rem;color:var(--amber);margin-bottom:14px;display:block;}
+    .step-card h5{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--green-dark);margin-bottom:10px;}
+    .step-card p{color:var(--text-muted);font-size:0.93rem;line-height:1.65;}
+    .step-arrow{position:absolute;top:50%;right:-18px;transform:translateY(-50%);color:var(--green-light);font-size:1.4rem;z-index:2;}
+    /* EQUIPMENT */
+    .equipment-section{background:linear-gradient(180deg,#f0f7f2 0%,var(--cream) 100%);padding:80px 0 100px;}
+    .equip-card{background:var(--white);border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(26,58,42,0.08);border:1px solid rgba(82,183,136,0.12);transition:all 0.3s ease;height:100%;}
+    .equip-card:hover{transform:translateY(-5px);box-shadow:0 14px 40px rgba(26,58,42,0.15);}
+    .equip-img-wrap{height:190px;overflow:hidden;background:linear-gradient(135deg,#e8f5ee,#d4edda);display:flex;align-items:center;justify-content:center;position:relative;}
+    .equip-img-wrap .equip-icon{font-size:5rem;opacity:0.6;}
+    .equip-tag{position:absolute;top:12px;right:12px;background:var(--amber);color:var(--green-dark);font-size:0.72rem;font-weight:700;padding:4px 12px;border-radius:100px;letter-spacing:0.5px;}
+    .equip-tag.available{background:var(--green-light);color:white;}
+    .equip-tag.booked{background:#e74c3c;color:white;}
+    .equip-body{padding:22px 22px 24px;}
+    .equip-body h5{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--green-dark);margin-bottom:6px;}
+    .equip-body .location{color:var(--text-muted);font-size:0.85rem;margin-bottom:14px;}
+    .equip-body .price{font-size:1.3rem;font-weight:700;color:var(--green-mid);}
+    .equip-body .price span{font-size:0.8rem;font-weight:400;color:var(--text-muted);}
+    .btn-rent{background:var(--green-mid);color:white;border:none;border-radius:8px;padding:9px 20px;font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+    .btn-rent:hover{background:var(--green-dark);color:white;transform:translateY(-1px);}
+    /* WHY US */
+    .why-section{background:var(--green-dark);padding:90px 0;position:relative;overflow:hidden;}
+    .why-section::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(82,183,136,0.12) 0%,transparent 70%);pointer-events:none;}
+    .why-section .section-label{color:var(--amber-light);}
+    .why-section .section-title{color:var(--white);}
+    .why-card{display:flex;gap:18px;align-items:flex-start;padding:22px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);transition:all 0.3s;margin-bottom:16px;}
+    .why-card:hover{background:rgba(255,255,255,0.09);border-color:var(--green-light);transform:translateX(4px);}
+    .why-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--amber) 0%,var(--amber-light) 100%);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--green-dark);flex-shrink:0;}
+    .why-content h6{color:var(--white);font-weight:600;font-size:1rem;margin-bottom:4px;}
+    .why-content p{color:rgba(255,255,255,0.6);font-size:0.88rem;line-height:1.6;margin:0;}
+    /* TESTIMONIALS */
+    .testimonials{background:var(--cream);padding:90px 0;}
+    .testi-card{background:var(--white);border-radius:16px;padding:32px 28px;box-shadow:0 2px 20px rgba(26,58,42,0.07);border:1px solid rgba(82,183,136,0.12);height:100%;position:relative;}
+    .testi-card::before{content:'\201C';font-family:'Playfair Display',serif;font-size:6rem;color:var(--green-light);opacity:0.25;position:absolute;top:-10px;left:18px;line-height:1;}
+    .testi-card p{color:var(--text-muted);font-size:0.95rem;line-height:1.7;margin-bottom:20px;position:relative;z-index:1;}
+    .testi-author{display:flex;align-items:center;gap:12px;}
+    .testi-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--green-mid),var(--green-light));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1rem;flex-shrink:0;}
+    .testi-info h6{font-weight:700;color:var(--green-dark);margin:0;font-size:0.95rem;}
+    .testi-info span{font-size:0.82rem;color:var(--text-muted);}
+    .stars{color:var(--amber);font-size:0.85rem;margin-bottom:14px;}
+    /* CTA */
+    .cta-banner{background:linear-gradient(135deg,var(--green-mid) 0%,var(--green-dark) 100%);padding:80px 0;text-align:center;position:relative;overflow:hidden;}
+    .cta-banner::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+    .cta-banner h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:900;color:var(--white);margin-bottom:14px;}
+    .cta-banner p{color:rgba(255,255,255,0.75);font-size:1.05rem;max-width:480px;margin:0 auto 36px;line-height:1.65;}
+    /* FOOTER */
+    footer{background:var(--green-dark);color:rgba(255,255,255,0.7);padding:56px 0 24px;}
+    .footer-brand{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--amber);margin-bottom:12px;}
+    .footer-brand span{color:var(--green-light);}
+    .footer-heading{color:var(--white);font-weight:700;font-size:0.95rem;margin-bottom:16px;letter-spacing:0.5px;}
+    .footer-links{list-style:none;padding:0;}
+    .footer-links li{margin-bottom:9px;}
+    .footer-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:0.9rem;transition:color 0.2s;}
+    .footer-links a:hover{color:var(--amber);}
+    .footer-divider{border-color:rgba(255,255,255,0.1);margin:36px 0 20px;}
+    .social-icons a{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.08);display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.7);font-size:1rem;margin-right:8px;transition:all 0.2s;text-decoration:none;}
+    .social-icons a:hover{background:var(--amber);color:var(--green-dark);}
+    /* ANIMATIONS */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+    .fade-in{opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s ease;}
+    .fade-in.visible{opacity:1;transform:translateY(0);}
+    /* TOAST */
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast-item{background:white;border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;font-size:0.88rem;min-width:280px;animation:slideIn 0.3s ease;}
+    .toast-item.error{border-color:#ef4444;}
+    .toast-item.warning{border-color:#f59e0b;}
+    .toast-item.info{border-color:#3b82f6;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+    /* LIVE COUNTER */
+    .live-counter{display:inline-flex;align-items:center;gap:6px;background:rgba(82,183,136,0.15);border:1px solid var(--green-light);color:var(--green-light);font-size:0.78rem;font-weight:600;padding:4px 12px;border-radius:100px;margin-bottom:16px;}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green-light);animation:blink 1.5s infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+    @media(max-width:768px){.hero{min-height:80vh;padding:60px 0 80px;}.hero h1{font-size:2.4rem;}.hero-stats{margin-top:40px;}.stat-divider{display:none;}.step-arrow{display:none;}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">Kisan<span>Yantra</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="border-color:rgba(255,255,255,0.3);"><i class="bi bi-list" style="color:white;font-size:1.4rem;"></i></button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="pages/equipment.html">Equipment</a></li>
+        <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+        <li class="nav-item"><a class="nav-link" href="#why-us">Why Us</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+      <div class="d-flex gap-2 mt-2 mt-lg-0 align-items-center">
+        <!-- Logged-in user pill (shown when logged in) -->
+        <a href="pages/dashboard.html" class="user-nav-pill" id="userNavPill">
+          <div class="uavatar" id="navAvatar">R</div>
+          <span id="navUserName">Ramesh</span>
+          <i class="bi bi-speedometer2" style="color:var(--green-light);font-size:0.85rem;"></i>
+        </a>
+        <!-- Logout button (shown when logged in) -->
+        <a href="#" class="nav-link btn-nav-logout" id="navLogoutBtn" onclick="doLogout(event)" style="display:none;margin-left:8px;">
+          <i class="bi bi-box-arrow-right me-1"></i>Logout
+        </a>
+        <!-- Guest links (shown when not logged in) -->
+        <div id="guestNav" class="d-flex gap-2">
+          <a href="pages/login.html" class="nav-link btn-nav-login">Login</a>
+          <a href="pages/register.html" class="nav-link btn-nav-register">Register</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container" style="position:relative;z-index:1;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <!-- Live users counter -->
+        <div class="live-counter">
+          <div class="live-dot"></div>
+          <span id="liveUsers">847</span> farmers online now
+        </div>
+        <div class="hero-badge"><i class="bi bi-patch-check-fill me-1"></i>Trusted by 10,000+ Farmers Across India</div>
+        <h1>Rent the Right <br/><span class="highlight">Farm Equipment</span><br/>When You Need It</h1>
+        <p>Access tractors, harvesters, tillers & more — without buying. Connect with local equipment owners and book instantly.</p>
+        <div class="hero-cta">
+          <a href="pages/equipment.html" class="btn-primary-custom"><i class="bi bi-search"></i>Browse Equipment</a>
+          <a href="pages/register.html" class="btn-outline-custom" id="heroRegisterBtn"><i class="bi bi-person-plus"></i>Register Free</a>
+        </div>
+        <div class="search-bar-wrap">
+          <i class="bi bi-geo-alt text-muted"></i>
+          <input type="text" id="heroSearch" placeholder="Search equipment near your location..."/>
+          <button class="btn-search" onclick="doHeroSearch()"><i class="bi bi-search me-1"></i>Search</button>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-stats">
+          <div class="d-flex align-items-center justify-content-center gap-2 mb-3">
+            <div class="stat-item text-center p-3">
+              <h3 id="statEquip">500+</h3><p>Equipment Listed</p>
+            </div>
+            <div class="stat-divider" style="height:60px;"></div>
+            <div class="stat-item text-center p-3">
+              <h3 id="statFarmers">10K+</h3><p>Happy Farmers</p>
+            </div>
+            <div class="stat-divider" style="height:60px;"></div>
+            <div class="stat-item text-center p-3">
+              <h3>28</h3><p>Districts Covered</p>
+            </div>
+          </div>
+          <hr style="border-color:rgba(255,255,255,0.15);margin:16px 0;"/>
+          <div class="d-flex gap-3 flex-wrap justify-content-center">
+            <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.8);font-size:0.88rem;"><i class="bi bi-shield-check" style="color:var(--green-light);"></i>Verified Owners</div>
+            <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.8);font-size:0.88rem;"><i class="bi bi-lightning-charge" style="color:var(--amber);"></i>Instant Booking</div>
+            <div style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.8);font-size:0.88rem;"><i class="bi bi-headset" style="color:var(--amber-light);"></i>24/7 Support</div>
+          </div>
+          <!-- Recent booking ticker -->
+          <div style="margin-top:16px;background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 14px;font-size:0.8rem;color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.08);">
+            <i class="bi bi-activity me-1" style="color:var(--green-light);"></i>
+            <span id="bookingTicker">Ramesh from Belgaum just booked a Tractor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-5 fade-in">
+      <div class="section-label">Simple Process</div>
+      <h2 class="section-title">How KisanYantra Works</h2>
+      <p class="text-muted mt-3" style="max-width:500px;margin:0 auto;font-size:0.98rem;line-height:1.7;">Three easy steps to get the equipment you need, right at your farm.</p>
+    </div>
+    <div class="row g-4 mt-2">
+      <div class="col-md-4 fade-in">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <i class="bi bi-person-circle step-icon"></i>
+          <h5>Create Your Account</h5>
+          <p>Register as a farmer in under 2 minutes. Fill in your location, crop type, and verify your mobile number.</p>
+          <i class="bi bi-arrow-right step-arrow d-none d-md-block"></i>
+        </div>
+      </div>
+      <div class="col-md-4 fade-in" style="transition-delay:0.1s;">
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <i class="bi bi-search step-icon"></i>
+          <h5>Find Equipment Near You</h5>
+          <p>Browse tractors, tillers, harvesters & more. Filter by location, price, and availability in real-time.</p>
+          <i class="bi bi-arrow-right step-arrow d-none d-md-block"></i>
+        </div>
+      </div>
+      <div class="col-md-4 fade-in" style="transition-delay:0.2s;">
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <i class="bi bi-calendar2-check step-icon"></i>
+          <h5>Book & Start Farming</h5>
+          <p>Select your rental dates, pay securely via UPI/Card, and the equipment arrives at your farm gate.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED EQUIPMENT -->
+<section class="equipment-section" id="equipment">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-5 fade-in" style="flex-wrap:wrap;gap:16px;">
+      <div>
+        <div class="section-label">Popular Near You</div>
+        <h2 class="section-title">Featured Equipment</h2>
+      </div>
+      <a href="pages/equipment.html" class="btn-rent" style="padding:11px 26px;">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3 fade-in">
+        <div class="equip-card">
+          <div class="equip-img-wrap"><span class="equip-icon">🚜</span><span class="equip-tag available">Available</span></div>
+          <div class="equip-body">
+            <h5>Mahindra Tractor 45HP</h5>
+            <div class="location"><i class="bi bi-geo-alt me-1"></i>Belgaum, Karnataka</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="price">₹1,200 <span>/ day</span></div>
+              <a href="pages/equipment-detail.html" class="btn-rent">Rent Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3 fade-in" style="transition-delay:0.1s;">
+        <div class="equip-card">
+          <div class="equip-img-wrap" style="background:linear-gradient(135deg,#fef9e7,#fdebd0);"><span class="equip-icon">⚙️</span><span class="equip-tag available">Available</span></div>
+          <div class="equip-body">
+            <h5>Rotary Tiller Heavy Duty</h5>
+            <div class="location"><i class="bi bi-geo-alt me-1"></i>Dharwad, Karnataka</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="price">₹650 <span>/ day</span></div>
+              <a href="pages/equipment-detail.html" class="btn-rent">Rent Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3 fade-in" style="transition-delay:0.2s;">
+        <div class="equip-card">
+          <div class="equip-img-wrap" style="background:linear-gradient(135deg,#e8f4f8,#d6eaf8);"><span class="equip-icon">🌾</span><span class="equip-tag booked">Booked</span></div>
+          <div class="equip-body">
+            <h5>Combined Harvester 2024</h5>
+            <div class="location"><i class="bi bi-geo-alt me-1"></i>Gadag, Karnataka</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="price">₹3,500 <span>/ day</span></div>
+              <a href="pages/equipment.html" class="btn-rent" style="background:#aaa;cursor:not-allowed;">Booked</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3 fade-in" style="transition-delay:0.3s;">
+        <div class="equip-card">
+          <div class="equip-img-wrap" style="background:linear-gradient(135deg,#f9ebf0,#f5d5d5);"><span class="equip-icon">💧</span><span class="equip-tag available">Available</span></div>
+          <div class="equip-body">
+            <h5>Drip Irrigation Kit</h5>
+            <div class="location"><i class="bi bi-geo-alt me-1"></i>Hubli, Karnataka</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="price">₹400 <span>/ day</span></div>
+              <a href="pages/equipment-detail.html" class="btn-rent">Rent Now</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="why-section" id="why-us">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 fade-in">
+        <div class="section-label">Our Advantage</div>
+        <h2 class="section-title mb-4">Why Farmers Choose KisanYantra</h2>
+        <p style="color:rgba(255,255,255,0.65);line-height:1.75;font-size:0.98rem;">We built this platform for the Indian farmer — with local language support, offline-friendly features, and prices that make sense for every season.</p>
+        <div class="mt-4 d-flex gap-3 flex-wrap">
+          <a href="pages/register.html" class="btn-primary-custom">Get Started Free</a>
+          <a href="pages/equipment.html" class="btn-outline-custom" style="border-color:rgba(255,255,255,0.3);">Browse Equipment</a>
+        </div>
+      </div>
+      <div class="col-lg-7 fade-in" style="transition-delay:0.15s;">
+        <div class="why-card"><div class="why-icon"><i class="bi bi-shield-fill-check"></i></div><div class="why-content"><h6>100% Verified Equipment & Owners</h6><p>Every equipment and owner goes through our verification process. Insurance coverage available.</p></div></div>
+        <div class="why-card"><div class="why-icon"><i class="bi bi-geo-alt-fill"></i></div><div class="why-content"><h6>Location-Based Smart Search</h6><p>Find equipment within 5–50 km of your farm. See live maps, distance, and weather forecasts.</p></div></div>
+        <div class="why-card"><div class="why-icon"><i class="bi bi-cash-stack"></i></div><div class="why-content"><h6>Affordable & Transparent Pricing</h6><p>No hidden charges. Compare prices instantly. Coupon codes and seasonal discounts available.</p></div></div>
+        <div class="why-card"><div class="why-icon"><i class="bi bi-phone-fill"></i></div><div class="why-content"><h6>Works on Any Phone</h6><p>Fully mobile-responsive. Works on 2G networks. OTP login — no password needed.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="container">
+    <div class="text-center mb-5 fade-in">
+      <div class="section-label">Farmer Reviews</div>
+      <h2 class="section-title">What Farmers Say</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 fade-in">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>I rented a tractor within 2 hours. The owner was nearby and the booking was very easy. Saved me ₹80,000 compared to buying one!</p>
+          <div class="testi-author"><div class="testi-avatar">RS</div><div class="testi-info"><h6>Ramesh Shinde</h6><span>Wheat Farmer, Belgaum</span></div></div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-in" style="transition-delay:0.1s;">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p>The weather feature helped me plan my harvesting perfectly. Got the harvester on the right day. Best farming app I've used.</p>
+          <div class="testi-author"><div class="testi-avatar">PK</div><div class="testi-info"><h6>Priya Kulkarni</h6><span>Rice Farmer, Dharwad</span></div></div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-in" style="transition-delay:0.2s;">
+        <div class="testi-card">
+          <div class="stars">★★★★☆</div>
+          <p>I listed my tractor on KisanYantra and it gets rented 20 days every month. Good extra income without any hassle.</p>
+          <div class="testi-author"><div class="testi-avatar">MN</div><div class="testi-info"><h6>Mahesh Naik</h6><span>Equipment Owner, Hubli</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner">
+  <div class="container" style="position:relative;z-index:1;">
+    <div class="fade-in">
+      <h2>Ready to Rent Smarter?</h2>
+      <p>Join thousands of farmers across Karnataka who are saving money and farming better.</p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="pages/register.html" class="btn-primary-custom" id="ctaRegBtn"><i class="bi bi-person-plus-fill"></i>Create Free Account</a>
+        <a href="pages/equipment.html" class="btn-outline-custom"><i class="bi bi-grid-3x3-gap"></i>View All Equipment</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-brand">Kisan<span>Yantra</span></div>
+        <p style="max-width:280px;">Connecting farmers with equipment owners across rural India. Simple, fast, and affordable.</p>
+        <div class="social-icons mt-3">
+          <a href="#"><i class="bi bi-facebook"></i></a>
+          <a href="#"><i class="bi bi-whatsapp"></i></a>
+          <a href="#"><i class="bi bi-instagram"></i></a>
+          <a href="#"><i class="bi bi-youtube"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <div class="footer-heading">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="pages/equipment.html">Equipment</a></li>
+          <li><a href="pages/login.html">Login</a></li>
+          <li><a href="pages/register.html">Register</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="footer-heading">Equipment Types</div>
+        <ul class="footer-links">
+          <li><a href="pages/equipment.html">Tractors</a></li>
+          <li><a href="pages/equipment.html">Harvesters</a></li>
+          <li><a href="pages/equipment.html">Tillers & Cultivators</a></li>
+          <li><a href="pages/equipment.html">Irrigation Equipment</a></li>
+          <li><a href="pages/equipment.html">Sprayers</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="footer-heading">Contact Us</div>
+        <ul class="footer-links">
+          <li><i class="bi bi-telephone me-2"></i>+91 98765 43210</li>
+          <li><i class="bi bi-envelope me-2"></i>support@kisanyantra.in</li>
+          <li><i class="bi bi-geo-alt me-2"></i>Bangalore, Karnataka</li>
+          <li><i class="bi bi-clock me-2"></i>Mon–Sat, 9am – 6pm</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="footer-divider"/>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <p style="margin:0;font-size:0.85rem;">© 2024 KisanYantra. All rights reserved.</p>
+      <p style="margin:0;font-size:0.85rem;">Made with ❤️ for Indian Farmers</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SESSION CHECK
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+window.onload = function() {
+  const user = JSON.parse(localStorage.getItem('ky_user')||sessionStorage.getItem('ky_user')||'null');
+  if (user) {
+    // Show user pill, hide guest nav
+    const pill = document.getElementById('userNavPill');
+    pill.classList.add('show');
+    document.getElementById('navAvatar').textContent = user.avatar || user.name[0];
+    document.getElementById('navUserName').textContent = user.name.split(' ')[0];
+    document.getElementById('guestNav').style.display = 'none';
+    document.getElementById('navLogoutBtn').style.display = 'block';
+    document.getElementById('heroRegisterBtn').textContent = '🌾 Go to Dashboard';
+    document.getElementById('heroRegisterBtn').href = 'pages/dashboard.html';
+    document.getElementById('heroRegisterBtn').innerHTML = '<i class="bi bi-speedometer2"></i>My Dashboard';
+    document.getElementById('ctaRegBtn').innerHTML = '<i class="bi bi-speedometer2"></i>Go to Dashboard';
+    document.getElementById('ctaRegBtn').href = 'pages/dashboard.html';
+  }
+  startLiveCounters();
+  startBookingTicker();
+  startScrollAnimations();
+  startSearchPlaceholder();
+  autoDetectLocation();
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HERO SEARCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function doHeroSearch() {
+  const q = document.getElementById('heroSearch').value.trim();
+  if (q) {
+    window.location.href = `pages/equipment.html?q=${encodeURIComponent(q)}`;
+  } else {
+    window.location.href = 'pages/equipment.html';
+  }
+}
+document.getElementById('heroSearch').addEventListener('keydown', e => { if(e.key==='Enter') doHeroSearch(); });
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LIVE COUNTERS (animate numbers)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function startLiveCounters() {
+  let users = 820;
+  setInterval(() => {
+    users += Math.floor(Math.random()*5) - 2;
+    users = Math.max(800, Math.min(900, users));
+    const el = document.getElementById('liveUsers');
+    if (el) el.textContent = users.toLocaleString();
+  }, 5000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// BOOKING TICKER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const tickers = [
+  'Ramesh from Belgaum just booked a Tractor 🚜',
+  'Priya from Dharwad booked a Sprayer 💨',
+  'Mahesh from Gadag listed a new Harvester 🌾',
+  'Suresh from Hubli booked Drip Irrigation 💧',
+  'Anand from Mysore just rented a Tiller ⚙️',
+  'Vijay from Bijapur completed a booking ✅',
+  'Kiran from Raichur gave 5 stars to Tractor ⭐',
+];
+let tickerIdx = 0;
+function startBookingTicker() {
+  setInterval(() => {
+    tickerIdx = (tickerIdx+1) % tickers.length;
+    const el = document.getElementById('bookingTicker');
+    if (el) { el.style.opacity='0'; setTimeout(()=>{ el.textContent=tickers[tickerIdx]; el.style.opacity='1'; },300); }
+  }, 4000);
+  const el = document.getElementById('bookingTicker');
+  if (el) el.style.transition='opacity 0.3s';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SCROLL ANIMATIONS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function startScrollAnimations() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => { if(el.isIntersecting) el.target.classList.add('visible'); });
+  }, {threshold:0.12});
+  document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SEARCH PLACEHOLDER ROTATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function startSearchPlaceholder() {
+  const placeholders = [
+    'Search tractors near Belgaum...',
+    'Find harvesters in Dharwad...',
+    'Rent tillers near Hubli...',
+    'Find sprayers in Gadag...',
+    'Book irrigation kits near you...',
+  ];
+  let pi = 0;
+  const input = document.getElementById('heroSearch');
+  setInterval(() => {
+    pi = (pi+1) % placeholders.length;
+    input.setAttribute('placeholder', placeholders[pi]);
+  }, 2800);
+}
+
+// TOAST
+function showToast(msg, type='success', duration=4000) {
+  const icons={success:'bi-check-circle-fill',error:'bi-x-circle-fill',warning:'bi-exclamation-triangle-fill',info:'bi-info-circle-fill'};
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className=`toast-item ${type}`;
+  t.innerHTML=`<i class="bi ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;flex-shrink:0;"></i><span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),duration);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTO LOCATION DETECTION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function autoDetectLocation() {
+  if (!navigator.geolocation) return;
+  const savedLat = localStorage.getItem('ky_user_lat');
+  const savedLng = localStorage.getItem('ky_user_lng');
+  if (savedLat && savedLng) {
+    loadNearbyEquipment(parseFloat(savedLat), parseFloat(savedLng));
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude, longitude } = pos.coords;
+      localStorage.setItem('ky_user_lat', latitude);
+      localStorage.setItem('ky_user_lng', longitude);
+      loadNearbyEquipment(latitude, longitude);
+    },
+    (err) => { console.log('Location not available, using default'); },
+    { timeout: 10000, maximumAge: 300000 }
+  );
+}
+
+async function loadNearbyEquipment(lat, lng) {
+  try {
+    const res = await fetch(`http://localhost:5000/api/location/nearby?lat=${lat}&lng=${lng}&km=25`);
+    const data = await res.json();
+    if (data.success && data.data.items && data.data.items.length > 0) {
+      updateHeroWithNearby(data.data.items);
+    }
+  } catch (e) { console.log('Could not load nearby equipment'); }
+}
+
+function updateHeroWithNearby(items) {
+  const countEl = document.getElementById('statEquip');
+  if (countEl) countEl.textContent = items.length + '+';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// LOGOUT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function doLogout(e) {
+  e.preventDefault();
+  localStorage.removeItem('ky_user');
+  localStorage.removeItem('ky_token');
+  localStorage.removeItem('ky_user_lat');
+  localStorage.removeItem('ky_user_lng');
+  sessionStorage.removeItem('ky_user');
+  sessionStorage.removeItem('ky_token');
+  showToast('Logged out successfully!', 'success');
+  setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wallet — KisanYantra Seller</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root{--green-dark:#1a3a2a;--green-mid:#2d6a4f;--green-light:#52b788;--amber:#e9a824;--amber-light:#f4d06f;--cream:#fdf6e3;--white:#ffffff;--text-dark:#1a1a1a;--text-muted:#6b7280;--border:#e5e7eb;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#f4f6f4;color:var(--text-dark);}
+    .navbar{background:var(--green-dark);padding:12px 0;position:sticky;top:0;z-index:1000;}
+    .navbar-brand{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--amber)!important;}
+    .sidebar{background:white;min-height:calc(100vh - 60px);position:fixed;width:240px;padding:24px 0;box-shadow:2px 0 12px rgba(0,0,0,0.05);}
+    .nav-link{color:var(--text-dark)!important;padding:12px 20px;font-weight:500;display:flex;align-items:center;gap:12px;border-radius:8px;margin:0 12px;transition:all 0.2s;}
+    .nav-link:hover,.nav-link.active{background:var(--green-mid);color:white!important;}
+    .nav-link i{font-size:1.1rem;}
+    .main-content{margin-left:240px;padding:24px;}
+    .page-header{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:14px;padding:28px 32px;margin-bottom:24px;color:white;}
+    .wallet-card{background:white;border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.04);position:relative;overflow:hidden;}
+    .wallet-card::before{content:'';position:absolute;top:0;right:0;width:200px;height:200px;background:linear-gradient(135deg,var(--green-light),var(--green-mid));opacity:0.1;border-radius:50%;transform:translate(30%,-30%);}
+    .balance-label{font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;}
+    .balance-amount{font-size:2.2rem;font-weight:700;color:var(--green-dark);margin-bottom:16px;}
+    .btn-withdraw{background:var(--green-mid);color:white;border:none;padding:10px 24px;border-radius:8px;font-weight:600;display:inline-flex;align-items:center;gap:8px;}
+    .btn-withdraw:hover{background:var(--green-dark);}
+    .stat-row{display:flex;gap:24px;margin-bottom:16px;}
+    .stat-item{flex:1;}
+    .stat-label{font-size:0.8rem;color:var(--text-muted);}
+    .stat-value{font-size:1.1rem;font-weight:700;color:var(--text-dark);}
+    .transaction-card{background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.04);display:flex;justify-content:space-between;align-items:center;}
+    .transaction-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+    .icon-credit{background:#d1fae5;color:#059669;}
+    .icon-debit{background:#fee2e2;color:#dc2626;}
+    .icon-pending{background:#fef3c7;color:#d97706;}
+    .transaction-details{flex:1;margin-left:12px;}
+    .transaction-title{font-weight:600;font-size:0.9rem;}
+    .transaction-date{font-size:0.8rem;color:var(--text-muted);}
+    .transaction-amount{font-weight:700;font-size:1rem;}
+    .amount-credit{color:#059669;}
+    .amount-debit{color:#dc2626;}
+    .amount-pending{color:#d97706;}
+    .filter-tabs{display:flex;gap:8px;margin-bottom:16px;}
+    .filter-tab{padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:white;font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+    .filter-tab:hover,.filter-tab.active{background:var(--green-mid);color:white;border-color:var(--green-mid);}
+    .bank-card{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));border-radius:12px;padding:20px;color:white;margin-top:16px;}
+    .bank-name{font-size:0.9rem;opacity:0.8;}
+    .bank-acc{font-size:1.1rem;font-weight:600;letter-spacing:2px;}
+    .modal-header{background:var(--green-dark);color:white;padding:20px 24px;border:none;}
+    .form-control{border:1.5px solid var(--border);border-radius:8px;padding:12px 16px;font-size:0.95rem;}
+    .form-control:focus{outline:none;border-color:var(--green-mid);}
+    .toast-container{position:fixed;top:20px;right:20px;z-index:9999;}
+    .toast-item{background:white;border-radius:12px;padding:14px 20px;box-shadow:0 8px 32px rgba(0,0,0,0.12);border-left:4px solid var(--green-mid);display:flex;align-items:center;gap:12px;min-width:280px;animation:slideIn 0.3s ease;}
+    @keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="../index.html">Kisan<span>Yantra</span></a>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <span style="font-size:0.85rem;color:rgba(255,255,255,0.7);">Welcome, <strong style="color:white;">Vijay Shinde</strong></span>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">VS</div>
+    </div>
+  </div>
+</nav>
+
+<div style="display:flex;">
+  <div class="sidebar">
+    <nav class="nav flex-column">
+      <div class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2"></i>Dashboard</a></div>
+      <div class="nav-item"><a class="nav-link" href="products.html"><i class="bi bi-tractor"></i>My Equipment</a></div>
+      <div class="nav-item"><a class="nav-link active" href="wallet.html"><i class="bi bi-wallet2"></i>Wallet</a></div>
+      <div class="nav-item"><a class="nav-link" href="../dashboard.html"><i class="bi bi-arrow-left"></i>Back to User</a></div>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h4 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:8px;">My Wallet</h4>
+        <p style="opacity:0.8;margin:0;">Track earnings and request withdrawals</p>
+      </div>
+      <button class="btn-withdraw" onclick="openWithdrawModal()"><i class="bi bi-cash"></i>Withdraw</button>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-8">
+        <div class="wallet-card">
+          <div class="balance-label">Available Balance</div>
+          <div class="balance-amount">₹47,840</div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <div class="stat-label">Pending Earnings</div>
+              <div class="stat-value" style="color:#d97706;">₹8,400</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Total Withdrawn</div>
+              <div class="stat-value">₹1,36,910</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">This Month</div>
+              <div class="stat-value" style="color:#059669;">₹32,400</div>
+            </div>
+          </div>
+          <div class="bank-card">
+            <div class="bank-name">Linked Bank Account</div>
+            <div class="bank-acc">XXXX XXXX XXXX 4521</div>
+            <div style="font-size:0.85rem;opacity:0.8;margin-top:4px;">HDFC Bank • Vijay Shinde</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div style="background:white;border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+          <h5 style="font-weight:700;margin-bottom:16px;">Quick Stats</h5>
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.85rem;color:var(--text-muted);">Total Bookings</div>
+            <div style="font-size:1.4rem;font-weight:700;">127</div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <div style="font-size:0.85rem;color:var(--text-muted);">Avg/Booking</div>
+            <div style="font-size:1.4rem;font-weight:700;">₹1,456</div>
+          </div>
+          <div>
+            <div style="font-size:0.85rem;color:var(--text-muted);">Success Rate</div>
+            <div style="font-size:1.4rem;font-weight:700;color:#059669;">98%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:white;border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h5 style="font-weight:700;margin:0;">Transaction History</h5>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterTransactions('all')">All</button>
+          <button class="filter-tab" onclick="filterTransactions('credit')">Credit</button>
+          <button class="filter-tab" onclick="filterTransactions('debit')">Debit</button>
+        </div>
+      </div>
+      <div id="transactionsContainer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal fade" id="withdrawModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Withdraw Funds</h5>
+        <button type="button" class="btn-close" onclick="closeModal()"></button>
+      </div>
+      <div class="modal-body" style="padding:24px;">
+        <div style="background:#f0fdf4;border-radius:12px;padding:16px;margin-bottom:20px;">
+          <div style="font-size:0.85rem;color:var(--text-muted);">Available Balance</div>
+          <div style="font-size:1.8rem;font-weight:700;color:var(--green-mid);">₹47,840</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Amount (₹)</label>
+          <input type="number" class="form-control" id="withdrawAmount" placeholder="Enter amount to withdraw">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Bank Account</label>
+          <select class="form-control">
+            <option>HDFC Bank - XXXX4521</option>
+            <option>Canara Bank - XXXX7823</option>
+          </select>
+        </div>
+        <button class="btn-withdraw w-100" onclick="processWithdrawal()">Request Withdrawal</button>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:12px;text-align:center;">Processing time: 2-3 business days</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRANSACTIONS = [
+  {id:1,title:'Booking Payment - KY-3847',date:'2025-05-10',amount:3600,type:'credit',status:'completed'},
+  {id:2,title:'Booking Payment - KY-3846',date:'2025-05-08',amount:1950,type:'credit',status:'completed'},
+  {id:3,title:'Withdrawal to HDFC Bank',date:'2025-05-05',amount:15000,type:'debit',status:'completed'},
+  {id:4,title:'Booking Payment - KY-3845',date:'2025-04-28',amount:1200,type:'credit',status:'completed'},
+  {id:5,title:'Withdrawal to HDFC Bank',date:'2025-04-20',amount:25000,type:'debit',status:'completed'},
+  {id:6,title:'Booking Payment - KY-3844',date:'2025-04-15',amount:2800,type:'credit',status:'completed'},
+  {id:7,title:'Booking Payment - Pending',date:'2025-05-12',amount:4500,type:'credit',status:'pending'},
+];
+
+let currentTransactions = [...TRANSACTIONS];
+
+function renderTransactions(transactions) {
+  const container = document.getElementById('transactionsContainer');
+  container.innerHTML = transactions.map(t => `
+    <div class="transaction-card">
+      <div style="display:flex;align-items:center;">
+        <div class="transaction-icon icon-${t.type}">
+          <i class="bi bi-${t.type === 'credit' ? 'arrow-down-circle' : t.type === 'debit' ? 'arrow-up-circle' : 'clock'}"></i>
+        </div>
+        <div class="transaction-details">
+          <div class="transaction-title">${t.title}</div>
+          <div class="transaction-date">${t.date}</div>
+        </div>
+      </div>
+      <div class="transaction-amount amount-${t.status === 'pending' ? 'pending' : t.type}">
+        ${t.type === 'debit' ? '-' : '+'}₹${t.amount.toLocaleString()}
+        ${t.status === 'pending' ? '<span style="font-size:0.75rem;display:block;text-align:right;">Pending</span>' : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterTransactions(type) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  if (type === 'all') currentTransactions = [...TRANSACTIONS];
+  else currentTransactions = TRANSACTIONS.filter(t => t.type === type);
+  renderTransactions(currentTransactions);
+}
+
+function openWithdrawModal() {
+  document.getElementById('withdrawModal').style.display = 'block';
+  document.getElementById('withdrawModal').classList.add('show');
+}
+
+function closeModal() {
+  document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; m.classList.remove('show'); });
+}
+
+function processWithdrawal() {
+  const amount = parseFloat(document.getElementById('withdrawAmount').value);
+  if (!amount || amount > 47840) { showToast('Invalid amount','warning'); return; }
+  showToast(`Withdrawal request of ₹${amount} submitted`,'success');
+  closeModal();
+}
+
+function showToast(msg,type='success') {
+  const colors={success:'var(--green-mid)',error:'#ef4444',warning:'#f59e0b',info:'#3b82f6'};
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  t.className='toast-item';
+  t.style.borderColor=colors[type];
+  t.innerHTML=`<span>${msg}</span><button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#9ca3af;"><i class="bi bi-x"></i></button>`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+renderTransactions(currentTransactions);
+</script>
+</body>
+</html>
